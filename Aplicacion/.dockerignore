@@ -1,0 +1,25 @@
+# Contexto limitado a la aplicación y sus cuatro modelos.
+*
+!Dockerfile
+!requirements.txt
+!requirements-docker.txt
+!app.py
+!calidad_foto.py
+!inferencia.py
+!geometria_niveles.py
+!presentacion_niveles.py
+!vision_v3.py
+!visibilidad_experimental.py
+!interfaz.html
+!revision_rapida.js
+!modelos.json
+!ocupacion_paulo.py
+!ocupacion_linea_a.py
+!ocupacion_basal.py
+!gondola_bordes.py
+!gondola_combinacion_ponderada.py
+!modelos/
+!modelos/*.pt
+!LICENSE
+!NOTICE.md
+!LICENCIAS.md

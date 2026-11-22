@@ -1,0 +1,29 @@
+# Walmart Visión
+
+## Mesa de revisión del equipo
+
+Esta entrega incluye revisión rápida por foto, nivel o zona, varios fallos por imagen, atajos A/F/Enter/Z y revisión durante el análisis del lote. Consulta la [guía de revisión](REVISION_EQUIPO.md) para el flujo completo y la comparación antes/después. **Descargar lote** guarda originales, incidencias, resultados y resumen; **Abrir lote de revisión** permite recuperarlos en otro equipo o versión. Las marcas se guardan localmente y no se envían al entrenamiento.
+
+Walmart Visión detecta niveles en fotografías de góndolas y muestra el índice de disponibilidad visual. Incluye el modelo oficial de segmentación de niveles y funciona localmente.
+
+## Iniciar
+
+**Windows:** extrae todo el ZIP y abre `iniciar_equipo.cmd` en la raíz del paquete conjunto. Desde un clon, usa `Aplicacion/iniciar.cmd`. La primera preparación necesita Internet para instalar las dependencias. Después abre http://127.0.0.1:8095 si no se abre automáticamente.
+
+**macOS:** instala y abre Docker Desktop, extrae el ZIP y sigue la [guía Docker](DOCKER_V3.md). La primera construcción necesita Internet.
+
+## Analizar fotos
+
+1. Sube hasta 50 fotos JPG, PNG o WebP de hasta 10 MB cada una y 500 MB en total por lote. Usa tomas frontales o casi frontales, nítidas y con el tramo completo visible.
+2. Pulsa **Analizar fotos**. La confianza inicial de detección es 60 % y puede ajustarse desde 25 %. Una confianza menor puede recuperar niveles, pero también producir detecciones incorrectas.
+3. Revisa cada contorno y su confianza de detección. Usa las vistas **Original**, **Niveles**, **Bordes** y **Comparar** para contrastar el resultado. Puedes marcar una foto analizada para revisión y descargar las seleccionadas.
+
+Las fotos se procesan localmente y no se incorporan al entrenamiento. La sesión del lote, incluidas las fotos, puede guardarse en el navegador de este equipo para recuperarla; se puede borrar desde las opciones de la galería.
+
+## Interpretar los resultados
+
+El modelo detecta una clase: **Nivel**. Puede omitir niveles o dibujar contornos incorrectos; revisa la fotografía antes de tomar decisiones. La confianza de detección no es ocupación. Si no hay detecciones, eso no significa que la góndola esté vacía.
+
+El estimador predeterminado calcula un **índice de disponibilidad visual** de 0 a 100 por nivel. Emite **Reponer** con índice bajo 52 o un hueco importante. **Suficiente** requiere al menos 52 y una lectura clara. Usa **Revisar** si el encuadre o la señal dejan dudas.
+
+El filtro de calidad y el detector de personas pueden marcar la foto completa como no evaluable. Revisa visualmente carros, reflejos y zonas fuera del encuadre. [Manual de uso](../../Documentacion/Usar_Walmart_Vision.md) · [Guía del equipo](REVISION_EQUIPO.md) · [Docker](../DOCKER.md).

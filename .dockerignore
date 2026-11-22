@@ -1,0 +1,11 @@
+.git/
+.tmp/
+.publicacion/
+.config-modelo/
+.resguardo/
+**/__pycache__/
+**/.runtime/
+**/.entorno-py312/
+**/.venv*/
+Fase 1/
+Fase 2/

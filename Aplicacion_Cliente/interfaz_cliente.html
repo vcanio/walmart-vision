@@ -1,0 +1,1743 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Walmart Visión · Visor de alertas</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #eef3f9; --surface: #fff; --surface-subtle: #e9eff6; --surface-hover: #dce7f5;
+  --border: #c9d7e5; --border-strong: #9cafc5; --ink: #11243b; --ink-secondary: #415b76; --ink-muted: #526c85;
+  --brand-blue: #0067ce; --brand-blue-hover: #0057b3; --brand-blue-soft: #e3efff; --brand-spark: #ffc220;
+  --red: #b92537; --red-bg: #fff0f2; --red-border: #e7afba;
+  --green: #15733e; --green-bg: #e9f7ef; --green-border: #9acdb0;
+  --amber: #865500; --amber-bg: #fff7e5; --amber-border: #dec58e;
+  --viewer-bg: var(--surface);
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #050f1a; --surface: #0c1928; --surface-subtle: #162434; --surface-hover: #1b3048;
+  --border: #22364b; --border-strong: #3a536c; --ink: #f1f6fc; --ink-secondary: #b2c8de; --ink-muted: #94aec7;
+  --brand-blue: #0071df; --brand-blue-hover: #0872dc; --brand-blue-soft: #102f51;
+  --red: #ff727c; --red-bg: #341d29; --red-border: #773b4a;
+  --green: #4dcc83; --green-bg: #123529; --green-border: #28664b;
+  --amber: #ffbf51; --amber-bg: #352c1b; --amber-border: #786136;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; background: var(--bg); color: var(--ink); }
+body { display: flex; flex-direction: column; overflow: hidden; font-size: 14px; line-height: 1.4; -webkit-font-smoothing: antialiased; }
+button, input, select { font: inherit; color: inherit; caret-color: var(--brand-blue); }
+button, summary, label[for="fileInput"] { cursor: pointer; }
+button:disabled { opacity: .4; cursor: not-allowed; }
+button, a, summary, select { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--brand-spark); outline-offset: 3px; }
+:root[data-theme="light"] :focus-visible { outline-color: var(--brand-blue); }
+::selection { background: var(--brand-blue); color: #fff; }
+* { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+button { transition: background 150ms ease-out, border-color 150ms ease-out; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-shrink: 0; min-height: 68px; padding: 12px 24px; background: #0064cc; color: #fff; }
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.brand-mark { width: 38px; height: 38px; flex-shrink: 0; }
+.brand-mark img { display: block; width: 100%; height: 100%; }
+.brand-title { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; }
+.brand-subtitle { display: block; margin-top: 3px; font-size: 12px; color: #e0efff; font-weight: 400; letter-spacing: 0; }
+.top-actions, .session-status { display: flex; align-items: center; gap: 8px; }
+.session-status { margin-right: 12px; font-size: 12px; color: #e0efff; white-space: nowrap; }
+.save-dot { width: 7px; height: 7px; border-radius: 50%; background: #6af0a1; flex-shrink: 0; }
+.btn-top { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 8px 13px; border: 1px solid #ffffff40; border-radius: 12px; background: transparent; color: #fff; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.btn-top:hover:not(:disabled) { background: #ffffff1f; }
+.btn-top-spark { background: var(--brand-spark); border-color: var(--brand-spark); color: #0b1b32; font-weight: 700; }
+.btn-top-spark:hover:not(:disabled) { background: #ffd153; }
+.more-actions { position: relative; }
+.more-actions > summary { list-style: none; padding: 8px; width: 38px; }
+.more-actions > summary::-webkit-details-marker { display: none; }
+.actions-menu { position: absolute; z-index: 40; top: calc(100% + 8px); right: 0; display: flex; flex-direction: column; gap: 4px; width: 260px; padding: 8px; background: var(--surface); color: var(--ink); border: 1px solid var(--border-strong); border-radius: 12px; box-shadow: 0 10px 26px #00000030; }
+.actions-menu button { text-align: left; border: 0; background: transparent; padding: 10px; border-radius: 7px; font-size: 13px; }
+.actions-menu button:hover:not(:disabled) { background: var(--surface-hover); }
+.actions-menu .menu-note { margin: 4px 10px 8px; color: var(--ink-muted); font-size: 12px; }
+.aisle-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 24px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.filter-pills { display: flex; align-items: center; gap: 8px; }
+.filter-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 34px; padding: 6px 13px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--ink-secondary); font-weight: 500; white-space: nowrap; }
+.filter-btn:hover { background: var(--surface-hover); }
+.filter-btn[aria-pressed="true"] { color: #fff; background: var(--brand-blue); border-color: var(--brand-blue); font-weight: 600; }
+.filter-count { padding: 0 5px; border-radius: 10px; font-size: 12px; background: var(--surface-subtle); font-variant-numeric: tabular-nums; }
+.filter-btn[aria-pressed="true"] .filter-count { background: #ffffff26; }
+.workspace { display: grid; grid-template-columns: clamp(220px, 14.7vw, 280px) minmax(0, 1fr) clamp(300px, 18.8vw, 360px); gap: 16px; padding: 16px 20px 10px; flex: 1; min-height: 0; }
+.panel { display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
+.panel-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; flex-shrink: 0; }
+.panel-title { font-size: 15px; font-weight: 700; margin: 0; }
+.panel-count { font-size: 12px; color: var(--ink-muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.queue-list { display: flex; flex-direction: column; gap: 4px; flex: 1; min-height: 0; overflow-y: auto; padding: 0 8px 8px; }
+.queue-item { display: grid; grid-template-columns: 40px minmax(0, 1fr) 8px; align-items: center; gap: 10px; width: 100%; padding: 7px 8px; text-align: left; border: 1px solid transparent; border-radius: 12px; background: transparent; }
+.queue-item:hover { background: var(--surface-hover); }
+.queue-item[aria-current="true"] { background: var(--brand-blue-soft); border-color: var(--brand-blue); }
+.queue-thumb { display: block; width: 40px; height: 48px; object-fit: cover; border-radius: 4px; background: var(--surface-subtle); }
+.queue-meta { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.queue-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.queue-sub { color: var(--ink-muted); font-size: 12px; }
+.queue-dot { display: block; width: 9px; height: 9px; border-radius: 50%; background: var(--amber); }
+.queue-dot.pill-reponer { background: var(--red); }
+.queue-dot.pill-suficiente { background: var(--green); }
+.queue-footer { padding: 10px 14px; border-top: 1px solid var(--border); font-size: 12px; color: var(--ink-muted); }
+.status-pill { display: inline-flex; align-items: center; padding: 2px 9px; width: fit-content; white-space: nowrap; border: 1px solid; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.pill-reponer { color: var(--red); background: var(--red-bg); border-color: var(--red-border); }
+.pill-suficiente { color: var(--green); background: var(--green-bg); border-color: var(--green-border); }
+.pill-verificar { color: var(--amber); background: var(--amber-bg); border-color: var(--amber-border); }
+.stage-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; min-height: 57px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.banner-text { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.banner-heading { min-width: 0; display: flex; align-items: baseline; gap: 10px; }
+.banner-headline { margin: 0; font-size: 17px; font-weight: 700; white-space: nowrap; }
+.stage-nav { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.nav-btn { border: 0; background: transparent; padding: 4px 6px; min-width: 28px; min-height: 28px; font-size: 14px; line-height: 1; border-radius: 6px; }
+.nav-btn:hover:not(:disabled) { color: var(--brand-blue); background: var(--surface-subtle); }
+#stagePos { color: var(--ink-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.stage-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 14px; border-top: 1px solid var(--border); order: 3; flex-shrink: 0; }
+.seg-group { display: inline-flex; padding: 2px; gap: 2px; border-radius: 8px; background: var(--bg); }
+.seg-btn { padding: 4px 9px; border: 0; border-radius: 6px; background: transparent; color: var(--ink-muted); font-size: 12px; }
+.seg-btn[aria-selected="true"] { background: var(--surface-hover); color: var(--ink); }
+.viewer-wrap { flex: 1; min-height: 0; min-width: 0; position: relative; display: flex; justify-content: center; align-items: center; padding: 16px; background: var(--viewer-bg); overflow: hidden; container-type: size; }
+.photo-canvas { position: relative; display: flex; align-items: center; justify-content: center; max-width: 100%; max-height: 100%; }
+.photo-canvas img { display: block; width: auto; height: auto; max-width: 100%; max-height: 100cqh; border-radius: 12px; user-select: none; }
+.interactive-overlay { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.shelf-poly { fill: var(--contour-color); fill-opacity: 0; stroke: var(--contour-color); stroke-width: 1.2; vector-effect: non-scaling-stroke; cursor: pointer; transition: fill-opacity 150ms ease-out, stroke-width 150ms ease-out; }
+.shelf-poly:hover, .shelf-poly.is-active { fill-opacity: .14; stroke: var(--contour-color); stroke-width: 2; }
+.shelf-poly.is-gap-mode { stroke-opacity: .42; }
+.shelf-poly.is-gap-mode:hover, .shelf-poly.is-gap-mode.is-active { stroke-opacity: .95; fill-opacity: .06; }
+.gap-poly { stroke: var(--gap-stroke); stroke-width: 1.8; vector-effect: non-scaling-stroke; cursor: pointer; transition: fill-opacity 150ms ease-out, stroke-width 150ms ease-out; }
+.gap-poly.is-active, .gap-poly:hover { stroke-width: 2.5; }
+.gap-label { pointer-events: none; }
+.gap-label rect { fill: #07131de8; stroke: var(--gap-stroke); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.gap-label text { fill: var(--gap-stroke); font-family: "Segoe UI", sans-serif; font-weight: 700; }
+.gap-summary { font-size: 12px; color: var(--ink-muted); white-space: nowrap; }
+.contour-label { pointer-events: none; }
+.contour-label rect { fill: #07131ddd; stroke: var(--contour-color); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.contour-label text { fill: var(--contour-color); font-family: "Segoe UI", sans-serif; font-weight: 600; }
+.person-poly { fill: #ffbf51; fill-opacity: .14; stroke: #ffcc6b; stroke-width: 1.5; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; pointer-events: none; }
+.person-label { pointer-events: none; }
+.person-label rect { fill: #07131de0; stroke: #ffcc6b; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.person-label text { fill: #ffcc6b; font-family: "Segoe UI", sans-serif; font-weight: 600; }
+.compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; height: 100%; align-items: center; overflow: auto; }
+.compare-card { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
+.compare-card figcaption { font-size: 12px; color: var(--ink-secondary); }
+.compare-card img { max-width: 100%; max-height: calc(100cqh - 32px); object-fit: contain; border-radius: 10px; }
+.empty-state { max-width: 460px; padding: 24px 16px; text-align: center; }
+.empty-mark { width: 64px; height: 64px; margin: 0 auto 20px; }
+.empty-state h2 { margin: 0 0 12px; font-size: 24px; line-height: 1.25; letter-spacing: -.02em; }
+.empty-state p { margin: 0 auto; max-width: 42ch; color: var(--ink-secondary); }
+.empty-actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 20px; }
+.empty-hint { margin-top: 14px !important; font-size: 12px; color: var(--ink-muted) !important; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 13px; min-height: 36px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-subtle); font-size: 13px; font-weight: 600; text-decoration: none; }
+.btn:hover:not(:disabled) { background: var(--surface-hover); }
+.btn-primary { background: var(--brand-blue); border-color: var(--brand-blue); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--brand-blue-hover); }
+.levels-list { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; overflow-y: auto; padding: 0 12px 12px; }
+.level-card { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); }
+.level-card.is-highlighted { border-color: var(--brand-blue); }
+.level-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.level-name { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bar-row { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+.bar-track { flex: 1; height: 8px; background: var(--surface-subtle); border-radius: 99px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 99px; }
+.bar-fill.tone-reponer { background: var(--red); } .bar-fill.tone-suficiente { background: var(--green); } .bar-fill.tone-verificar { background: var(--amber); }
+.bar-val { min-width: 56px; color: var(--ink-secondary); font-size: 13px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.front-coverage, .diag-action { margin: 0; color: var(--ink-muted); font-size: 12px; }
+.front-coverage { padding-right: 48px; }
+.level-details { margin-top: -8px; font-size: 12px; color: var(--ink-muted); }
+.level-details > summary { position: absolute; top: 70px; right: 12px; list-style: none; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+.level-details > summary::-webkit-details-marker { display: none; }
+.level-details[open] { margin-top: 2px; }
+.diag-headline { margin: 0 0 5px; font-size: 12px; color: var(--ink); font-weight: 600; }
+.level-details label { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; }
+.level-details select { width: 100%; padding: 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-subtle); font-size: 12px; }
+.level-details .diag-action + .diag-action { margin-top: 6px; }
+.panel-footer { padding: 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; }
+.plan-note { margin: 0; color: var(--ink-muted); font-size: 12px; line-height: 1.5; }
+.link-reset { padding: 6px; border: 0; background: transparent; color: var(--ink-muted); font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+.app-footer { padding: 0 20px 5px; color: var(--ink-muted); font-size: 11px; text-align: center; }
+.app-footer a { color: inherit; text-underline-offset: 3px; }
+.loading-overlay { position: absolute; inset: 0; background: #050f1aa6; backdrop-filter: blur(3px); display: grid; place-items: center; z-index: 15; padding: 24px; text-align: center; overflow: hidden; }
+.loading-card { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 220px; max-width: 300px; padding: 20px 24px; border: 1px solid #3a536c88; border-radius: 16px; background: #0c1928eb; box-shadow: 0 18px 40px #00000059; color: #f1f6fc; font-weight: 600; }
+.loading-scanner { width: 52px; height: 52px; display: grid; place-items: center; }
+.loading-scanner svg { width: 52px; height: 52px; display: block; }
+.loading-scan-line { animation: scanSweep 1.6s ease-in-out infinite; }
+.loading-bar { width: 100%; height: 3px; border-radius: 99px; background: #22364b; overflow: hidden; margin-top: 2px; }
+.loading-bar::after { content: ""; display: block; width: 42%; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--brand-blue), var(--brand-spark)); animation: barSlide 1.3s ease-in-out infinite; }
+.loading-hint { margin: 0; color: #b2c8de; font-size: 12px; font-weight: 400; line-height: 1.4; }
+@keyframes scanSweep { 0%, 100% { transform: translateY(0); opacity: .75; } 50% { transform: translateY(24px); opacity: 1; } }
+@keyframes barSlide { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
+@media (prefers-reduced-motion: reduce) { .loading-scan-line, .loading-bar::after { animation: none; } }
+.error-toast { margin: 10px 20px 0; padding: 10px 14px; border: 1px solid var(--red-border); border-radius: 12px; background: var(--red-bg); color: var(--red); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.camera-modal { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; gap: 12px; color: #fff; background: #080e16f5; }
+.camera-frame { position: relative; max-width: 720px; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid #ffffff60; background: #000; }
+.camera-frame video { display: block; width: 100%; max-height: 70vh; object-fit: contain; }
+.mobile-steps, .mobile-only-action { display: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (min-width: 1600px) { .level-card { gap: 8px; padding: 12px; } }
+@media (max-width: 1400px) {
+  .workspace { grid-template-columns: 210px minmax(0, 1fr) 300px; gap: 12px; padding: 12px 16px 8px; }
+  .session-status { display: none; }
+  .stage-banner { gap: 8px; padding: 12px; }
+  .banner-text { gap: 8px; }
+  .stage-nav { gap: 4px; }
+  .banner-headline { font-size: 15px; }
+}
+@media (max-width: 1100px) {
+  body { overflow: auto; height: auto; min-height: 100%; }
+  .topbar { padding: 12px 16px; }
+  .top-actions { gap: 6px; }
+  .btn-top { font-size: 12px; padding: 8px 10px; }
+  .workspace { flex: none; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: auto minmax(520px, 75vh); }
+  .queue-panel { grid-column: 1 / -1; }
+  .queue-list { flex-direction: row; overflow-x: auto; padding: 0 10px 10px; }
+  .queue-item { width: 205px; flex-shrink: 0; }
+  .queue-footer { display: none; }
+  .queue-panel .panel-header { padding: 10px 16px; }
+  .aisle-bar { padding: 12px 16px; flex-wrap: wrap; }
+  .filter-btn { font-size: 13px; }
+  .stage-banner { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .banner-heading { flex-direction: row; align-items: baseline; gap: 8px; }
+}
+@media (max-width: 700px) {
+  body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  .topbar { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; min-height: 58px; padding: 10px 14px; }
+  .brand { gap: 10px; }
+  .brand-mark { width: 32px; height: 32px; }
+  .brand-title { font-size: 17px; }
+  .top-actions { width: auto; display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  #exportCsvBtn, .top-actions > label[for="fileInput"] { display: none; }
+  #cameraBtn { background: var(--brand-spark); border-color: var(--brand-spark); color: #0b1b32; font-weight: 700; }
+  #cameraBtn:hover:not(:disabled) { background: #ffd153; }
+  .mobile-only-action { display: block; }
+  .actions-menu { width: min(260px, calc(100vw - 24px)); }
+  .btn-top { min-height: 38px; padding: 7px 11px; font-size: 13px; border-radius: 10px; }
+  .more-actions > summary { padding: 8px; width: 38px; }
+  .filter-pills { width: 100%; overflow-x: auto; padding-bottom: 3px; gap: 6px; }
+  .filter-btn { font-size: 12px; padding: 6px 10px; }
+  .workspace { display: flex; flex-direction: column; padding: 12px; gap: 12px; }
+  .queue-panel { flex: none; }
+  .queue-list { flex-direction: column; overflow-x: visible; overflow-y: auto; max-height: 62svh; padding: 0 8px 8px; }
+  .queue-item { width: 100%; flex-shrink: 1; }
+  .queue-footer { display: block; }
+  .stage-panel { height: 70svh; min-height: 440px; flex: none; }
+  .plan-panel { flex: none; }
+  body[data-mobile-step="queue"] .stage-panel,
+  body[data-mobile-step="queue"] .plan-panel,
+  body[data-mobile-step="stage"] .queue-panel,
+  body[data-mobile-step="stage"] .plan-panel,
+  body[data-mobile-step="plan"] .queue-panel,
+  body[data-mobile-step="plan"] .stage-panel { display: none; }
+  .stage-banner { gap: 8px; }
+  .banner-text { width: auto; }
+  .viewer-wrap { padding: 8px; }
+  .stage-toolbar { padding: 6px 10px; justify-content: center; flex-wrap: wrap; }
+  .stage-toolbar [data-view="compare"] { display: none; }
+  .empty-state { padding: 16px 8px; }
+  .empty-mark { width: 44px; height: 44px; margin-bottom: 12px; }
+  .empty-state h2 { font-size: 21px; }
+  .empty-state p { font-size: 13px; }
+  .empty-actions { margin-top: 14px; }
+  .empty-hint { font-size: 12px !important; }
+  .levels-list { overflow: visible; }
+  .app-footer { padding: 4px 12px 12px; }
+  .mobile-steps {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 35;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 4px 8px calc(6px + env(safe-area-inset-bottom));
+    background: var(--surface); border-top: 1px solid var(--border);
+    box-shadow: 0 -6px 20px #00000024;
+  }
+  .mobile-step-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    min-height: 50px; padding: 6px 4px; border: 0; border-radius: 10px;
+    background: transparent; color: var(--ink-muted); font-size: 12px; font-weight: 500;
+  }
+  .mobile-step-btn:hover { background: var(--surface-subtle); }
+  .mobile-step-btn[aria-current="step"] { color: var(--brand-blue); font-weight: 700; }
+  :root[data-theme="dark"] .mobile-step-btn[aria-current="step"] { color: #5aa9ff; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; } }
+
+</style>
+</head>
+<body data-mobile-step="queue">
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true"><img src="/logo.svg" alt="" width="38" height="38"></div>
+    <div>
+      <h1 class="brand-title">Walmart Visión <span class="brand-subtitle">Visor de alertas</span></h1>
+    </div>
+  </div>
+
+  <div class="top-actions">
+    <div class="session-status"><span class="save-dot" aria-hidden="true"></span><span id="batchProgress" role="status">0 analizadas</span><span aria-hidden="true">·</span><span id="saveStatus" role="status">Preparando guardado…</span></div>
+    <button id="cameraBtn" type="button" class="btn-top">Tomar foto</button>
+    <button id="exportCsvBtn" type="button" class="btn-top" title="Exportar todo (CSV)" disabled>Exportar CSV</button>
+    <label for="fileInput" class="btn-top btn-top-spark" tabindex="0" role="button">Subir fotos de pasillo</label>
+    <input id="fileInput" type="file" multiple accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden>
+    <details class="more-actions" id="moreActions">
+      <summary class="btn-top" aria-label="Más opciones" title="Más opciones"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary>
+      <div class="actions-menu">
+        <button id="mobileUploadBtn" type="button" class="mobile-only-action">Subir fotos de pasillo</button>
+        <button id="mobileExportCsvBtn" type="button" class="mobile-only-action" disabled>Exportar todo (CSV)</button>
+        <button id="exportSelectionBtn" type="button" disabled>Exportar filtro actual (CSV)</button>
+        <button id="exportXlsxBtn" type="button" disabled>Exportar Excel (.xlsx)</button>
+        <button id="exportPdfBtn" type="button" disabled>Reporte ejecutivo (PDF)</button>
+        <button id="demoBtn" type="button">Cargar pasillo de ejemplo</button>
+        <button id="themeBtn" type="button">Cambiar tema claro u oscuro</button>
+        <button id="clearSessionBtn" type="button" title="Borrar las fotos y resultados guardados del pasillo, sin deshacer" hidden>Limpiar pasillo</button>
+        <p class="menu-note" id="sessionDetail">El recorrido se guarda en este navegador y en el servidor local (SQLite).</p>
+      </div>
+    </details>
+  </div>
+</header>
+
+<div id="errorBar" class="error-toast" role="alert" hidden>
+  <span id="errorText"></span>
+  <button type="button" class="btn" id="errorClose" style="padding:3px 9px">Cerrar</button>
+</div>
+
+<section class="aisle-bar" aria-label="Alertas visuales del pasillo">
+  <div class="filter-pills" role="group" aria-label="Filtrar góndolas por estado">
+    <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">Todas <span class="filter-count" id="countAll">0</span></button>
+    <button type="button" class="filter-btn" data-filter="reponer" aria-pressed="false">Con alertas <span class="filter-count" id="countReponer">0</span></button>
+    <button type="button" class="filter-btn" data-filter="verificar" aria-pressed="false">Requieren revisión <span class="filter-count" id="countVerificar">0</span></button>
+    <button type="button" class="filter-btn" data-filter="suficiente" aria-pressed="false">Sin alertas <span class="filter-count" id="countSuficiente">0</span></button>
+  </div>
+</section>
+
+<main class="workspace">
+  <!-- 1. Recorrido de góndolas -->
+  <section class="panel queue-panel" aria-labelledby="queueHeading">
+    <div class="panel-header">
+      <h2 class="panel-title" id="queueHeading">Góndolas</h2>
+      <span class="panel-count" id="queueStatus">Sin fotos</span>
+    </div>
+    <div class="queue-list" id="queueList">
+      <p style="color:var(--ink-muted);font-size:0.8125rem;margin:8px 4px">
+        Sube las fotos del pasillo o carga el ejemplo para revisar las alertas visuales.
+      </p>
+    </div>
+    <div class="queue-footer" id="alertSummary" role="status">Sin niveles analizados</div>
+  </section>
+
+  <!-- 2. Visor central de góndola -->
+  <section class="panel stage-panel" aria-label="Fotografía de la góndola y niveles detectados">
+    <div class="stage-banner" id="stageBanner" hidden>
+      <div class="banner-text">
+        <span class="status-pill" id="stagePill"></span>
+        <div class="banner-heading">
+          <h2 class="banner-headline" id="stageHeadline"></h2>
+        </div>
+      </div>
+      <nav class="stage-nav" aria-label="Recorrer góndolas">
+        <button type="button" class="nav-btn" id="prevGondolaBtn" aria-label="Foto anterior" title="Foto anterior (←)" aria-keyshortcuts="ArrowLeft">←</button>
+        <span id="stagePos"></span>
+        <button type="button" class="nav-btn" id="nextGondolaBtn" aria-label="Foto siguiente" title="Foto siguiente (→)" aria-keyshortcuts="ArrowRight">→</button>
+      </nav>
+
+    </div>
+
+    <div class="stage-toolbar" id="stageToolbar" hidden>
+      <div class="seg-group" role="tablist" aria-label="Modo de vista">
+        <button type="button" class="seg-btn" role="tab" data-view="result" aria-selected="true">Con niveles</button>
+        <button type="button" class="seg-btn" role="tab" data-view="gaps" aria-selected="false">Huecos</button>
+        <button type="button" class="seg-btn" role="tab" data-view="compare" aria-selected="false">Comparar</button>
+        <button type="button" class="seg-btn" role="tab" data-view="original" aria-selected="false">Foto original</button>
+      </div>
+      <span class="gap-summary" id="gapSummary" hidden></span>
+    </div>
+
+    <div class="viewer-wrap" id="dropZone">
+      <div class="loading-overlay" id="loadingOverlay" hidden>
+        <div class="loading-card" role="status" aria-live="polite" aria-atomic="true">
+          <div class="loading-scanner" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M9 17V9h8M31 9h8v8M39 31v8h-8M17 39H9v-8" stroke="#ffc220" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M14 19h20M14 27h20M14 35h20" stroke="#94aec7" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>
+              <rect x="16" y="13" width="6" height="5" rx="1" fill="#5aa9ff" fill-opacity=".45"/>
+              <rect x="25" y="21" width="7" height="5" rx="1" fill="#59d58d" fill-opacity=".45"/>
+              <rect x="17" y="29" width="5" height="5" rx="1" fill="#ff727c" fill-opacity=".45"/>
+              <line class="loading-scan-line" x1="11" y1="12" x2="37" y2="12" stroke="#5aa9ff" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div id="loadingText">Analizando foto…</div>
+          <div class="loading-bar" aria-hidden="true"></div>
+          <p class="loading-hint" id="loadingHint" hidden></p>
+        </div>
+      </div>
+
+      <div class="empty-state" id="emptyState">
+        <img class="empty-mark" src="/logo.svg" alt="" width="64" height="64"><h2 id="stageHeading">Tu pasillo, nivel por nivel</h2>
+        <p id="emptyDescription">Sube o arrastra tus fotos para detectar los niveles y consultar alertas de baja disponibilidad.</p>
+        <div class="empty-actions">
+          <label for="fileInput" class="btn btn-primary" tabindex="0" role="button">Seleccionar fotos</label>
+          <button type="button" class="btn" id="emptyDemoBtn">Probar un pasillo de ejemplo</button>
+        </div>
+        <p class="empty-hint">JPG, PNG o WebP · Hasta 10 MB por foto</p>
+      </div>
+
+      <div class="photo-canvas" id="singleView" hidden>
+        <img id="mainPhoto" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Fotografía de la góndola">
+        <svg id="polyOverlay" class="interactive-overlay" preserveAspectRatio="none"></svg>
+      </div>
+
+      <div class="compare-grid" id="compareView" hidden>
+        <figure class="compare-card" style="margin:0">
+          <figcaption>Fotografía original</figcaption>
+          <img id="compareOrigImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Fotografía original">
+        </figure>
+        <figure class="compare-card" style="margin:0">
+          <figcaption>Diagnóstico de niveles</figcaption>
+          <img id="compareResImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Diagnóstico de niveles">
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Alertas por nivel -->
+  <aside class="panel plan-panel" aria-labelledby="planHeading">
+    <div class="panel-header">
+      <h2 class="panel-title" id="planHeading">Alertas por nivel</h2>
+      <span class="panel-count" id="planMeta">De arriba a abajo</span>
+    </div>
+
+    <div class="levels-list" id="levelsList">
+      <p style="color:var(--ink-muted);font-size:0.8125rem;margin:6px 2px">
+        Al seleccionar una góndola verás el resultado por nivel.
+      </p>
+    </div>
+
+    <div class="panel-footer" id="planFooter" hidden>
+      <p class="plan-note">El puntaje es un índice visual preliminar de la foto, no el stock físico. Los contornos corresponden a los niveles detectados por el modelo.</p>
+      <a id="downloadAnnotatedBtn" class="btn" download="gondola_evaluada.jpg" style="text-decoration:none">
+        Guardar imagen con niveles
+      </a>
+    </div>
+  </aside>
+</main>
+<footer class="app-footer">
+  <a href="https://github.com/vcanio/walmart-vision" target="_blank" rel="noopener noreferrer" style="color:inherit">Código fuente · AGPL-3.0</a>
+  · <a href="https://github.com/vcanio/walmart-vision/blob/main/LICENCIAS.md" target="_blank" rel="noopener noreferrer" style="color:inherit">Licencias y autoría</a>
+</footer>
+
+<nav class="mobile-steps" id="mobileSteps" aria-label="Pasos en móvil">
+  <button type="button" class="mobile-step-btn" data-mobile-step="queue" aria-current="step">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    <span>Góndolas</span>
+  </button>
+  <button type="button" class="mobile-step-btn" data-mobile-step="stage" aria-current="false">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="8.5" y="8.5" width="7" height="7" rx="1"/></svg>
+    <span>Foto</span>
+  </button>
+  <button type="button" class="mobile-step-btn" data-mobile-step="plan" aria-current="false">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+    <span>Plan</span>
+  </button>
+</nav>
+
+<!-- Modal de cámara -->
+<section class="camera-modal" id="cameraModal" role="dialog" aria-modal="true" aria-labelledby="camTitle" hidden>
+  <div style="display:flex;justify-content:space-between;align-items:center;max-width:720px;width:100%">
+    <h2 id="camTitle" style="margin:0;font-size:1.05rem">Capturar góndola de frente</h2>
+    <button type="button" class="btn" id="camCloseBtn">Cerrar</button>
+  </div>
+  <div class="camera-frame">
+    <video id="camVideo" autoplay playsinline muted></video>
+  </div>
+  <p id="camStatus" style="margin:0;font-size:0.8125rem;color:#cbd5e1">Encuadra toda la altura del módulo de estantes.</p>
+  <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px">
+    <button type="button" class="btn btn-primary" id="camSnapBtn" disabled>Capturar y analizar</button>
+    <button type="button" class="btn" id="camSwitchBtn" hidden>Cambiar lente</button>
+    <label for="nativeCamInput" class="btn" tabindex="0" role="button">Cámara del teléfono</label>
+    <input id="nativeCamInput" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" capture="environment" hidden>
+  </div>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[c]));
+
+const state = {
+  items: [],          // [{ id, name, file, origUrl, result, reviews, analyzing, error }]
+  selectedId: null,
+  filter: 'all',
+  viewMode: 'result',
+  highlightedLevel: null,
+  mobileStep: 'queue',
+};
+const isMobileLayout = () => window.matchMedia('(max-width: 700px)').matches;
+function setMobileStep(step) {
+  if (!['queue', 'stage', 'plan'].includes(step)) return;
+  state.mobileStep = step;
+  document.body.dataset.mobileStep = step;
+  document.querySelectorAll('.mobile-step-btn').forEach(btn => {
+    btn.setAttribute('aria-current', btn.dataset.mobileStep === step ? 'step' : 'false');
+  });
+  if (isMobileLayout()) window.scrollTo(0, 0);
+}
+document.querySelectorAll('.mobile-step-btn').forEach(btn => {
+  btn.addEventListener('click', () => setMobileStep(btn.dataset.mobileStep));
+});
+let analysisReady = null;
+let aisleGeneration = 0;
+const EMPTY_THUMB = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+let thumbnailObserver = null;
+const thumbnailQueue = [];
+const thumbnailPending = new Set();
+let thumbnailRunning = false;
+
+function liveItem(item) {
+  return state.items.includes(item);
+}
+function releaseItemUrls(item) {
+  for (const url of [item.origUrl, item.thumbUrl, item.result?.image_url]) {
+    if (url?.startsWith('blob:')) URL.revokeObjectURL(url);
+  }
+}
+async function compactResult(item) {
+  const url = item.result?.image_url;
+  if (!url?.startsWith('data:image/')) return;
+  // Blob conserva los bytes JPEG, sin retener/copiar el texto base64 en cada guardado.
+  const response = await fetch(url);
+  if (!response.ok) throw new Error('No se pudo preparar la vista de la foto.');
+  item.resultImage = await response.blob();
+  item.result.image_url = URL.createObjectURL(item.resultImage);
+}
+async function makeThumbnails() {
+  if (thumbnailRunning) return;
+  thumbnailRunning = true;
+  try {
+    while (thumbnailQueue.length) {
+      const item = thumbnailQueue.shift();
+      let bitmap;
+      let canvas;
+      try {
+        if (!liveItem(item) || item.thumbUrl || !item.file) continue;
+        // Solo se decodifica un original a la vez, y se libera al terminar.
+        bitmap = await createImageBitmap(item.file);
+        if (!liveItem(item)) continue;
+        canvas = document.createElement('canvas');
+        const scale = Math.min(1, 160 / Math.max(bitmap.width, bitmap.height));
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+        canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        bitmap.close(); bitmap = null;
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', .8));
+        if (!blob || !liveItem(item)) continue;
+        item.thumbnail = blob;
+        item.thumbUrl = URL.createObjectURL(blob);
+        for (const img of $('queueList').querySelectorAll('[data-thumbnail]')) {
+          if (img.dataset.thumbnail === item.id) img.src = item.thumbUrl;
+        }
+        saveSession(item.id);
+      } catch {
+        // Un archivo ilegible mantiene su marcador; no se usa el original como miniatura.
+      } finally {
+        bitmap?.close();
+        if (canvas) { canvas.width = 1; canvas.height = 1; }
+        thumbnailPending.delete(item.id);
+      }
+    }
+  } finally { thumbnailRunning = false; }
+}
+function observeThumbnails() {
+  thumbnailObserver = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      thumbnailObserver.unobserve(entry.target);
+      const item = state.items.find(i => i.id === entry.target.dataset.thumbnail);
+      if (!item || item.thumbUrl || thumbnailPending.has(item.id)) continue;
+      thumbnailPending.add(item.id);
+      thumbnailQueue.push(item);
+    }
+    makeThumbnails();
+  }, { root: $('queueList'), rootMargin: '160px' });
+  for (const img of $('queueList').querySelectorAll('[data-thumbnail]')) {
+    if (img.src === EMPTY_THUMB) thumbnailObserver.observe(img);
+  }
+}
+
+function renderAnalysisFeedback() {
+  $('loadingText').textContent = analysisReady === false
+    ? 'Preparando el modelo…' : 'Analizando foto…';
+  $('loadingHint').hidden = analysisReady === true;
+  $('loadingHint').textContent = 'La primera foto puede tardar un poco más.';
+}
+
+// Los códigos del motor se conservan; las marcas humanas nunca cambian sus alertas.
+function analysisState(det) {
+  const estimate = det.occupancy_estimate || {};
+  if (!Number.isFinite(estimate.pct)) return 'revisar';
+  const value = estimate.state || det.store_diagnosis?.operational_state;
+  return value === 'reponer' || value === 'suficiente' ? value : 'revisar';
+}
+function levelRawPct(det) {
+  const raw = det.occupancy?.raw_pct ?? det.store_diagnosis?.raw_pct;
+  if (Number.isFinite(raw)) return raw;
+  const est = det.occupancy_estimate?.pct;
+  return Number.isFinite(est) ? est : null;
+}
+function levelSeverity(det) {
+  const value = analysisState(det);
+  const sev = det.store_diagnosis?.operational_severity || det.occupancy?.operational_severity;
+  if (value === 'reponer') {
+    if (sev === 'critica' || sev === 'alta') return sev;
+    const raw = levelRawPct(det);
+    const gap = det.occupancy?.max_gap_pct;
+    return (Number.isFinite(raw) && raw <= 15) || (Number.isFinite(gap) && gap >= 60) ? 'critica' : 'alta';
+  }
+  if (value === 'suficiente') return 'normal';
+  return 'verificar';
+}
+function severityLabel(sev) {
+  return ({
+    critica: 'Crítica',
+    alta: 'Alta',
+    normal: 'Normal',
+    verificar: 'Verificar',
+  })[sev] || 'Verificar';
+}
+function levelDiagnosis(det) {
+  const value = analysisState(det);
+  const severity = levelSeverity(det);
+  const rawPct = levelRawPct(det);
+  const diag = det.store_diagnosis || {};
+  if (value === 'reponer') return {
+    severity,
+    rawPct,
+    label: severity === 'critica' ? 'Alerta crítica · baja disponibilidad' : 'Alerta alta · baja disponibilidad',
+    headline: diag.headline || 'Posible baja disponibilidad en el nivel',
+    action: diag.action || 'Revisa la foto y los contornos para confirmar la alerta.',
+  };
+  if (value === 'suficiente') return {
+    severity: 'normal',
+    rawPct,
+    label: 'Sin alerta visual',
+    headline: diag.headline || 'Sin alerta visual detectada',
+    action: diag.action || 'El análisis de esta foto no generó una alerta en este nivel.',
+  };
+  return {
+    severity: 'verificar',
+    rawPct,
+    label: Number.isFinite(det.occupancy_estimate?.pct) ? 'Requiere revisión' : 'No evaluable',
+    headline: diag.headline || 'El análisis no permite concluir sobre la disponibilidad',
+    action: diag.action || 'Revisa la visibilidad del nivel y toma otra foto si hace falta.',
+  };
+}
+function effectiveGondolaState(item) {
+  if (!item.result) return 'pendiente';
+  const dets = item.result.detections || [];
+  if (!dets.length) return 'verificar';
+  if (dets.some(d => analysisState(d) === 'reponer')) return 'reponer';
+  const anyReview = dets.some(d => analysisState(d) === 'revisar');
+  if (anyReview) return 'verificar';
+  return 'suficiente';
+}
+
+function visualAlertCount(item) {
+  if (!item.result) return 0;
+  return (item.result.detections || []).filter(
+    d => analysisState(d) === 'reponer'
+  ).length;
+}
+
+function totalAlertLevels() {
+  let total = 0;
+  let review = 0;
+  let analyzed = 0;
+  for (const item of state.items) {
+    if (!item.result) continue;
+    for (const det of (item.result.detections || [])) {
+      analyzed += 1;
+      if (analysisState(det) === 'reponer') total += 1;
+      if (analysisState(det) === 'revisar') review += 1;
+    }
+  }
+  return { total, review, analyzed };
+}
+
+function visibleItems() {
+  let list = [...state.items];
+  if (state.filter !== 'all') {
+    list = list.filter(it => effectiveGondolaState(it) === state.filter);
+  }
+  const rank = { reponer: 0, verificar: 1, pendiente: 2, suficiente: 3 };
+  list.sort((a, b) => {
+    const ra = rank[effectiveGondolaState(a)] ?? 9;
+    const rb = rank[effectiveGondolaState(b)] ?? 9;
+    if (ra !== rb) return ra - rb;
+    const diff = visualAlertCount(b) - visualAlertCount(a);
+    if (diff !== 0) return diff;
+    return a.order - b.order;
+  });
+  return list;
+}
+
+function showError(msg) {
+  $('errorText').textContent = msg;
+  $('errorBar').hidden = false;
+}
+
+function updateAisleBar() {
+  const counts = { all: state.items.length, reponer: 0, verificar: 0, suficiente: 0 };
+  for (const item of state.items) {
+    const st = effectiveGondolaState(item);
+    if (st in counts) counts[st] += 1;
+  }
+  $('countAll').textContent = counts.all;
+  $('countReponer').textContent = counts.reponer;
+  $('countVerificar').textContent = counts.verificar;
+  $('countSuficiente').textContent = counts.suficiente;
+
+  const { total, review, analyzed: levels } = totalAlertLevels();
+  $('alertSummary').textContent = levels > 0
+    ? `${total} ${total === 1 ? 'nivel con alerta' : 'niveles con alerta'} · ${review} por revisar`
+    : 'Sin niveles analizados';
+
+  const hasAnalyzed = state.items.some(i => i.result);
+  $('exportCsvBtn').disabled = !hasAnalyzed;
+  $('mobileExportCsvBtn').disabled = !hasAnalyzed;
+  $('exportSelectionBtn').disabled = !visibleItems().some(i => i.result);
+  $('exportXlsxBtn').disabled = !hasAnalyzed;
+  $('exportPdfBtn').disabled = !hasAnalyzed;
+  const analyzed = state.items.filter(i => i.result).length;
+  const errors = state.items.filter(i => i.error).length;
+  $('batchProgress').textContent = analyzed === state.items.length ? `${analyzed} analizadas` : `${analyzed} / ${state.items.length} analizadas`;
+  $('sessionDetail').textContent = `${analyzed} de ${state.items.length} analizadas${errors ? ` · ${errors} con error` : ''}. El recorrido se guarda en este navegador y en el servidor (SQLite).`;
+  $('clearSessionBtn').hidden = state.items.length === 0 && !clearPhotosPending;
+}
+
+function renderQueue() {
+  thumbnailObserver?.disconnect();
+  updateAisleBar();
+  const listEl = $('queueList');
+  const visible = visibleItems();
+  if (!visible.some(i => i.id === state.selectedId)) state.selectedId = visible[0]?.id || null;
+  $('queueStatus').textContent = String(state.items.length);
+
+  if (!state.items.length) {
+    listEl.innerHTML = `<p style="color:var(--ink-muted);font-size:0.8125rem;margin:8px 4px">
+      Sube las fotos del pasillo o carga el ejemplo para revisar las alertas visuales.
+    </p>`;
+    return;
+  }
+  if (!visible.length) {
+    listEl.innerHTML = `<p style="color:var(--ink-muted);font-size:0.8125rem;margin:8px 4px">
+      Ninguna góndola coincide con este filtro.
+    </p>`;
+    return;
+  }
+
+  listEl.innerHTML = visible.map(item => {
+    const selected = item.id === state.selectedId;
+    const eff = effectiveGondolaState(item);
+    const alerts = visualAlertCount(item);
+
+    let pillClass = 'pill-verificar';
+    let pillText = item.analyzing ? 'Analizando…' : item.error ? 'Error' : 'Pendiente';
+
+    if (item.result) {
+      if (item.result.photo_status === 'no_evaluable') {
+        pillClass = 'pill-verificar';
+        pillText = item.result.store_summary?.aisle_label || 'Foto no evaluable';
+      } else if (eff === 'reponer') {
+        pillClass = 'pill-reponer';
+        pillText = `${alerts} ${alerts === 1 ? 'nivel con alerta' : 'niveles con alerta'}`;
+      } else if (eff === 'verificar') {
+        pillClass = 'pill-verificar';
+        pillText = 'Requiere revisión';
+      } else {
+        pillClass = 'pill-suficiente';
+        pillText = 'Sin alertas';
+      }
+    }
+
+    const shortName = `Góndola ${String(item.order).padStart(2, '0')}`;
+    return `<button type="button" class="queue-item" data-id="${esc(item.id)}" aria-current="${selected}" aria-label="${esc(shortName + ': ' + item.name + '. ' + pillText)}" title="${esc(item.name + ' · ' + pillText)}">
+      <img class="queue-thumb" data-thumbnail="${esc(item.id)}" src="${esc(item.thumbUrl || EMPTY_THUMB)}" loading="lazy" decoding="async" alt="">
+      <span class="queue-meta">
+        <span class="queue-name">${esc(shortName)}</span>
+        <span class="queue-sub">${item.result ? `${item.result.detections.length} ${item.result.detections.length === 1 ? 'nivel' : 'niveles'}` : esc(pillText)}</span>
+      </span>
+      <span class="queue-dot ${pillClass}" aria-hidden="true"></span>
+    </button>`;
+  }).join('');
+
+  listEl.querySelectorAll('.queue-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectItem(btn.dataset.id);
+      if (isMobileLayout()) setMobileStep('stage');
+    });
+  });
+  observeThumbnails();
+}
+
+function renderStageAndLevels() {
+  const item = state.items.find(i => i.id === state.selectedId);
+  // Las vistas ocultas no retienen otra foto grande ya decodificada.
+  if (!item || state.viewMode !== 'compare' || !item.result) {
+    $('compareOrigImg').removeAttribute('src');
+    $('compareResImg').removeAttribute('src');
+  }
+  if (!item || (state.viewMode === 'compare' && item.result)) $('mainPhoto').removeAttribute('src');
+  if (!item) {
+    $('polyOverlay').innerHTML = '';
+    $('downloadAnnotatedBtn').removeAttribute('href');
+    $('loadingOverlay').hidden = true;
+    $('emptyState').hidden = false;
+    $('stageHeading').textContent = state.items.length ? 'No hay góndolas en este filtro' : 'Tu pasillo, nivel por nivel';
+    $('emptyDescription').textContent = state.items.length
+      ? 'Cambia el filtro para seguir revisando las fotos de tu recorrido.'
+      : 'Sube o arrastra tus fotos para detectar los niveles y consultar alertas de baja disponibilidad.';
+    $('singleView').hidden = true;
+    $('compareView').hidden = true;
+    $('stageBanner').hidden = true;
+    $('stageToolbar').hidden = true;
+    $('planFooter').hidden = true;
+    $('planMeta').textContent = '';
+    $('levelsList').innerHTML = `<p style="color:var(--ink-muted);font-size:0.8125rem;margin:6px 2px">
+      Al seleccionar una góndola verás el resultado por nivel.
+    </p>`;
+    return;
+  }
+
+  $('emptyState').hidden = true;
+  $('loadingOverlay').hidden = !item.analyzing;
+  if (item.analyzing) renderAnalysisFeedback();
+
+  const visible = visibleItems();
+  const idx = visible.findIndex(i => i.id === item.id);
+  $('prevGondolaBtn').disabled = idx <= 0;
+  $('nextGondolaBtn').disabled = idx < 0 || idx >= visible.length - 1;
+  $('stagePos').textContent = idx >= 0 ? `${idx + 1} / ${visible.length}` : 'Fuera del filtro';
+
+  if (!item.result) {
+    $('stageBanner').hidden = true;
+    $('stageToolbar').hidden = true;
+    $('singleView').hidden = false;
+    $('compareView').hidden = true;
+    $('mainPhoto').src = item.origUrl;
+    $('polyOverlay').innerHTML = '';
+    $('planFooter').hidden = true;
+    $('levelsList').innerHTML = `<p>${item.analyzing ? 'Analizando niveles de la góndola…' : esc(item.error || 'Esperando análisis…')}</p>
+      ${item.error ? '<button type="button" class="btn" id="retryPhoto">Reintentar</button>' : ''}
+      <button type="button" class="btn" id="removePhoto">Quitar foto</button>`;
+    $('retryPhoto')?.addEventListener('click', () => { item.error = null; saveSession(item.id); renderQueue(); renderStageAndLevels(); analyzeQueue(); });
+    $('removePhoto').addEventListener('click', () => removeItem(item.id));
+    return;
+  }
+
+  const res = item.result;
+  const eff = effectiveGondolaState(item);
+  const alertIds = (res.detections || [])
+    .filter(d => analysisState(d) === 'reponer')
+    .map(d => d.id);
+
+  $('stageBanner').hidden = false;
+  $('stageBanner').className = `stage-banner tone-${eff}`;
+  const pill = $('stagePill');
+  pill.className = `status-pill pill-${eff}`;
+
+  if (res.photo_status === 'no_evaluable') {
+    pill.textContent = res.store_summary?.aisle_label || 'Foto no evaluable';
+  } else if (eff === 'reponer') {
+    pill.textContent = `${alertIds.length} ${alertIds.length === 1 ? 'nivel con alerta' : 'niveles con alerta'}`;
+  } else if (eff === 'verificar') {
+    pill.textContent = 'Requiere revisión';
+  } else {
+    pill.textContent = 'Sin alertas';
+  }
+
+  $('stageHeadline').textContent = `Góndola ${String(item.order).padStart(2, '0')}`;
+
+  $('stageToolbar').hidden = false;
+  const activeView = isMobileLayout() && state.viewMode === 'compare' ? 'result' : state.viewMode;
+  if (activeView === 'compare') {
+    $('gapSummary').hidden = true;
+    $('singleView').hidden = true;
+    $('compareView').hidden = false;
+    $('compareOrigImg').src = item.origUrl;
+    $('compareResImg').src = res.image_url;
+  } else {
+    $('singleView').hidden = false;
+    $('compareView').hidden = true;
+    $('mainPhoto').src = item.origUrl;
+    $('polyOverlay').toggleAttribute('hidden', activeView === 'original');
+    renderPolygonOverlay(item, activeView);
+  }
+
+  // Renderizar tarjetas de niveles de arriba hacia abajo (mayor ID arriba)
+  const orderedDets = [...(res.detections || [])].sort((a, b) => b.id - a.id);
+  $('planMeta').textContent = `${orderedDets.length} niveles · de arriba a abajo`;
+  $('planFooter').hidden = false;
+  $('downloadAnnotatedBtn').href = res.image_url;
+  $('downloadAnnotatedBtn').download = `alertas_${item.name.replace(/\.[^.]+$/, '')}.jpg`;
+
+  $('levelsList').innerHTML = orderedDets.map(det => {
+    const diag = levelDiagnosis(det);
+    const opState = analysisState(det);
+    const pct = det.occupancy_estimate?.pct;
+    const validPct = Number.isFinite(pct);
+    const rawPct = diag.rawPct;
+    const hasRawOnly = !validPct && Number.isFinite(rawPct);
+
+    const cardTone = opState === 'reponer' ? 'card-reponer' : '';
+    const pillTone = opState === 'reponer' ? 'pill-reponer' : opState === 'suficiente' ? 'pill-suficiente' : 'pill-verificar';
+    const pillLabel = diag.label;
+    const barTone = opState === 'reponer' ? 'tone-reponer' : opState === 'suficiente' ? 'tone-suficiente' : 'tone-verificar';
+    const barPct = validPct ? pct : (hasRawOnly ? rawPct : null);
+    const fillW = barPct !== null ? Math.max(0, Math.min(100, Math.round(barPct))) : 0;
+
+    const gap = det.occupancy?.max_gap_pct;
+    const front = validPct && Number.isFinite(gap) ? Math.max(0, Math.min(100, Math.round(100 - gap))) : null;
+    const rawNote = hasRawOnly ? ` · índice bruto ${Math.round(rawPct)} / 100` : '';
+    return `<article class="level-card ${cardTone}" data-level="${det.id}" aria-label="Nivel ${det.id}">
+      <div class="level-top">
+        <span class="level-name">Nivel ${det.id}</span>
+        <span class="status-pill ${pillTone}" data-severity="${esc(diag.severity)}" title="Resultado del análisis del modelo">${esc(opState === 'suficiente' ? 'Sin alerta visual' : pillLabel)}</span>
+      </div>
+      <div class="bar-row">
+        <div class="bar-track" role="meter" aria-label="Índice visual del nivel ${det.id}" aria-valuemin="0" aria-valuemax="100" ${validPct ? `aria-valuenow="${Math.round(pct)}"` : hasRawOnly ? `aria-valuenow="${Math.round(rawPct)}" aria-valuetext="${Math.round(rawPct)} / 100 (bruto)"` : 'aria-valuetext="No evaluable"'} title="Índice visual preliminar · umbral 52 / 100">
+          <div class="bar-fill ${barTone}" style="width:${fillW}%"></div>
+        </div>
+        <span class="bar-val">${validPct ? `${Math.round(pct)} / 100` : hasRawOnly ? `${Math.round(rawPct)} / 100 (bruto)` : 'Sin lectura'}</span>
+      </div>
+      <p class="front-coverage">${front === null ? `Frente cubierto sin lectura${rawNote}` : `Frente continuo cubierto ${front}%`}</p>
+      <details class="level-details">
+        <summary aria-label="Diagnóstico del nivel ${det.id}">Detalle</summary>
+        <p class="diag-headline">${esc(diag.headline)}</p>
+        <p class="diag-action">Severidad operativa: ${esc(severityLabel(diag.severity))}${rawPct !== null ? ` · Índice bruto: ${Math.round(rawPct)} / 100` : ''}</p>
+        <p class="diag-action">${esc(diag.action)}</p>
+      </details>
+    </article>`;
+  }).join('') || `<p>${esc(res.message || res.store_summary?.aisle_summary || 'No se detectaron niveles. Prueba con otra foto que muestre la góndola completa y despejada.')}</p>`;
+
+  $('levelsList').querySelectorAll('.level-card').forEach(card => {
+    const lv = Number(card.dataset.level);
+    card.addEventListener('mouseenter', () => highlightLevel(lv));
+    card.addEventListener('mouseleave', () => highlightLevel(null));
+  });
+  $('levelsList').insertAdjacentHTML('beforeend', '<button type="button" class="link-reset" id="removePhoto">Quitar foto del recorrido</button>');
+  $('removePhoto').addEventListener('click', () => removeItem(item.id));
+}
+
+function renderPolygonOverlay(item, activeView = 'result') {
+  const svg = $('polyOverlay');
+  const summaryEl = $('gapSummary');
+  const res = item?.result;
+  if (!res || !res.width || !res.height) {
+    svg.innerHTML = '';
+    summaryEl.hidden = true;
+    return;
+  }
+  const gapMode = activeView === 'gaps';
+  const dets = res.detections || [];
+  const hasGapData = dets.some(det => Array.isArray(det.gap_spans));
+  const totalGaps = dets.reduce((sum, det) => sum + (det.gap_spans?.length || 0), 0);
+  if (gapMode) {
+    summaryEl.hidden = false;
+    summaryEl.textContent = !dets.length
+      ? 'Sin niveles detectados'
+      : !hasGapData
+        ? 'Reanaliza esta foto para ubicar huecos'
+        : totalGaps
+          ? `${totalGaps} ${totalGaps === 1 ? 'hueco ubicado' : 'huecos ubicados'}`
+          : 'Sin huecos amplios (≥ 10%)';
+  } else {
+    summaryEl.hidden = true;
+  }
+
+  const font = Math.max(12, res.width / 65);
+  const hatchStep = Math.max(10, Math.round(res.width / 65));
+  const defs = gapMode ? `<defs>
+    <pattern id="gapHatchAlert" width="${hatchStep}" height="${hatchStep}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="${hatchStep}" height="${hatchStep}" fill="#ff4757" fill-opacity=".22"/>
+      <line x1="0" y1="0" x2="0" y2="${hatchStep}" stroke="#ff727c" stroke-opacity=".55" stroke-width="${Math.max(1.5, hatchStep * .2)}"/>
+    </pattern>
+    <pattern id="gapHatchSoft" width="${hatchStep}" height="${hatchStep}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="${hatchStep}" height="${hatchStep}" fill="#ffbf51" fill-opacity=".18"/>
+      <line x1="0" y1="0" x2="0" y2="${hatchStep}" stroke="#ffcc6b" stroke-opacity=".5" stroke-width="${Math.max(1.5, hatchStep * .2)}"/>
+    </pattern>
+  </defs>` : '';
+
+  const personPolys = res.photo_status === 'no_evaluable' ? (res.oclusion_persona?.polygons || []) : [];
+  let firstPersonLabel = false;
+  const personMarkup = personPolys.map(poly => {
+    const pts = (poly || []).map(p => `${p[0]},${p[1]}`).join(' ');
+    if (!pts) return '';
+    let labelMarkup = '';
+    if (!firstPersonLabel) {
+      firstPersonLabel = true;
+      const px0 = Math.max(0, Math.min(...poly.map(p => p[0])));
+      const px1 = Math.min(res.width, Math.max(...poly.map(p => p[0])));
+      const py0 = Math.max(0, Math.min(...poly.map(p => p[1])));
+      const tw = font * 4.9;
+      const th = font * 1.55;
+      const tx = Math.max(4, Math.min(res.width - tw - 4, (px0 + px1 - tw) / 2));
+      const ty = Math.max(4, py0 + font * .4);
+      labelMarkup = `<g class="person-label" transform="translate(${tx},${ty})">
+        <rect width="${tw}" height="${th}" rx="${th * .48}"/>
+        <text x="${tw / 2}" y="${font * 1.08}" font-size="${font * .9}" text-anchor="middle">Persona</text>
+      </g>`;
+    }
+    return `<polygon class="person-poly" points="${pts}"><title>Persona detectada obstruyendo la góndola</title></polygon>${labelMarkup}`;
+  }).join('');
+
+  svg.setAttribute('viewBox', `0 0 ${res.width} ${res.height}`);
+  svg.innerHTML = defs + personMarkup + dets.map(det => {
+    const pts = (det.display_polygon || []).map(p => `${p[0]},${p[1]}`).join(' ');
+    if (!pts) return '';
+    const op = analysisState(det);
+    const color = op === 'reponer' ? '#ff727c' : op === 'suficiente' ? '#59d58d' : '#ffcc6b';
+    const points = det.display_polygon;
+    const x = Math.max(0, Math.min(...points.map(p => p[0])));
+    const y = Math.max(0, Math.min(...points.map(p => p[1])));
+    const score = det.occupancy_estimate?.pct;
+    const label = `N${det.id} · ${Number.isFinite(score) ? Math.round(score) : '—'}`;
+    const labelY = Math.max(font * 1.7, y);
+
+    const gapMarkup = gapMode ? (det.gap_spans || []).map(span => {
+      const gPts = (span.polygon || []).map(p => `${p[0]},${p[1]}`).join(' ');
+      if (!gPts) return '';
+      const alertGap = op === 'reponer' || span.pct >= 30;
+      const stroke = alertGap ? '#ff727c' : '#ffcc6b';
+      const fillUrl = alertGap ? 'url(#gapHatchAlert)' : 'url(#gapHatchSoft)';
+      const gx0 = Math.min(...span.polygon.map(p => p[0]));
+      const gx1 = Math.max(...span.polygon.map(p => p[0]));
+      const gy0 = Math.min(...span.polygon.map(p => p[1]));
+      const gy1 = Math.max(...span.polygon.map(p => p[1]));
+      const gw = gx1 - gx0;
+      const gapText = gw >= font * 6.5 ? `Hueco ${Math.round(span.pct)}%` : `${Math.round(span.pct)}%`;
+      const pillW = Math.min(Math.max(font * 3.1, gapText.length * font * .62 + font * .9), Math.max(font * 3.1, gw - 4));
+      const pillH = font * 1.5;
+      const pillX = Math.max(0, Math.min(res.width - pillW, (gx0 + gx1 - pillW) / 2));
+      const pillY = Math.max(0, (gy0 + gy1 - pillH) / 2);
+      return `<g style="--gap-stroke:${stroke}">
+        <polygon class="gap-poly" data-poly-level="${det.id}" points="${gPts}" fill="${fillUrl}">
+          <title>Nivel ${det.id} · Hueco estimado ${Math.round(span.pct)}% del ancho</title>
+        </polygon>
+        <g class="gap-label" transform="translate(${pillX},${pillY})">
+          <rect width="${pillW}" height="${pillH}" rx="${pillH * .45}"/>
+          <text x="${pillW / 2}" y="${font * 1.07}" font-size="${font * .92}" text-anchor="middle">${esc(gapText)}</text>
+        </g>
+      </g>`;
+    }).join('') : '';
+
+    return `<g style="--contour-color:${color}">
+      <polygon class="shelf-poly${gapMode ? ' is-gap-mode' : ''}" data-poly-level="${det.id}" points="${pts}">
+        <title>Nivel ${det.id} · ${esc(levelDiagnosis(det).headline)}</title>
+      </polygon>
+      ${gapMarkup}
+      <g class="contour-label" transform="translate(${x + font / 2},${labelY - font * 1.6})">
+        <rect width="${font * 5.3}" height="${font * 1.6}" rx="${font * .7}"/>
+        <text x="${font * .5}" y="${font * 1.12}" font-size="${font}">${esc(label)}</text>
+      </g>
+    </g>`;
+  }).join('');
+
+  svg.querySelectorAll('.shelf-poly, .gap-poly').forEach(poly => {
+    const lv = Number(poly.dataset.polyLevel);
+    poly.addEventListener('mouseenter', () => highlightLevel(lv));
+    poly.addEventListener('mouseleave', () => highlightLevel(null));
+    poly.addEventListener('click', () => {
+      highlightLevel(lv);
+      if (isMobileLayout()) setMobileStep('plan');
+      const card = $('levelsList').querySelector(`.level-card[data-level="${lv}"]`);
+      card?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  });
+}
+
+function highlightLevel(levelId) {
+  state.highlightedLevel = levelId;
+  document.querySelectorAll('.level-card').forEach(c => {
+    c.classList.toggle('is-highlighted', Number(c.dataset.level) === levelId);
+  });
+  document.querySelectorAll('.shelf-poly, .gap-poly').forEach(p => {
+    p.classList.toggle('is-active', Number(p.dataset.polyLevel) === levelId);
+  });
+}
+
+function selectItem(id) {
+  state.selectedId = id;
+  saveSession();
+  renderQueue();
+  renderStageAndLevels();
+}
+
+let queueRunning = false;
+let analysisController = null;
+async function analyzeQueue() {
+  if (queueRunning) return;
+  queueRunning = true;
+  try { while (true) {
+    const item = state.items.find(i => !i.result && !i.analyzing && !i.error);
+    if (!item) break;
+    analysisController = new AbortController();
+    item.analyzing = true;
+    renderQueue();
+    if (state.selectedId === item.id) renderStageAndLevels();
+
+    try {
+      // Consultar el servidor: recargar la pestaña no vuelve a cargar el modelo.
+      try {
+        const health = await fetch('/api/health', { signal: AbortSignal.any([analysisController.signal, AbortSignal.timeout(2000)]) });
+        if (health.ok) {
+          const status = await health.json();
+          analysisReady = typeof status.analysis_ready === 'boolean' ? status.analysis_ready : null;
+        } else { analysisReady = null; }
+      } catch { analysisReady = null; }
+      if (!liveItem(item)) continue;
+      if (state.selectedId === item.id) renderAnalysisFeedback();
+      const resp = await fetch('/api/predict', {
+        method: 'POST',
+        headers: {
+          'Content-Type': item.file.type || 'image/jpeg',
+          'X-Item-Id': item.id,
+          'X-Item-Name': item.name,
+        },
+        body: item.file,
+        signal: analysisController.signal,
+      });
+      const data = await resp.json();
+      if (!resp.ok || data.error) throw new Error(data.error || 'No se pudo analizar la imagen.');
+      analysisReady = true;
+      if (liveItem(item)) {
+        item.result = data;
+        await compactResult(item);
+        if (!liveItem(item)) releaseItemUrls(item);
+      }
+    } catch (err) {
+      if (state.items.includes(item)) { item.error = err.message || 'Error al analizar.'; showError(`${item.name}: ${item.error}`); }
+    } finally {
+      analysisController = null;
+      item.analyzing = false;
+      if (liveItem(item)) saveSession(item.id);
+      renderQueue();
+      if (state.selectedId === item.id) renderStageAndLevels();
+    }
+  } } finally {
+    queueRunning = false;
+    if (state.items.some(i => !i.result && !i.analyzing && !i.error)) analyzeQueue();
+  }
+}
+
+async function addFiles(fileList) {
+  const generation = aisleGeneration;
+  const incoming = Array.from(fileList || []);
+  await storageReady;
+  if (!incoming.length || generation !== aisleGeneration) return;
+  $('errorBar').hidden = true;
+
+  const addedIds = [];
+  for (const f of incoming) {
+    if (!f.size || f.size > 10 * 1024 * 1024) {
+      showError(`${f.name}: supera el límite de 10 MB.`);
+      continue;
+    }
+    const id = `g_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    addedIds.push(id);
+    const origUrl = URL.createObjectURL(f);
+    state.items.push({
+      id,
+      order: Math.max(0, ...state.items.map(i => i.order || 0)) + 1,
+      name: f.name,
+      file: f,
+      origUrl,
+      result: null,
+      reviews: {},
+      analyzing: false,
+      error: null,
+    });
+    if (!state.selectedId) state.selectedId = id;
+  }
+  saveSession(addedIds);
+  renderQueue();
+  renderStageAndLevels();
+  analyzeQueue();
+}
+
+$('fileInput').addEventListener('change', e => {
+  addFiles(e.target.files);
+  e.target.value = '';
+});
+
+async function loadDemoAisle() {
+  const generation = aisleGeneration;
+  try {
+    $('loadingOverlay').hidden = false;
+    $('loadingText').textContent = 'Cargando pasillo de demostración…';
+    $('loadingHint').hidden = true;
+    const resp = await fetch('/api/demo-photos');
+    const data = await resp.json();
+    if (generation !== aisleGeneration) return;
+    const demos = data.demos || [];
+    if (!demos.length) throw new Error('No se encontraron fotografías de demostración.');
+
+    const files = [];
+    for (const d of demos) {
+      const imgResp = await fetch(`/api/demo-photo/${encodeURIComponent(d.id)}`);
+      if (!imgResp.ok) continue;
+      const blob = await imgResp.blob();
+      if (generation !== aisleGeneration) return;
+      files.push(new File([blob], `${d.label} (${d.filename})`, { type: blob.type || 'image/jpeg' }));
+    }
+    $('loadingOverlay').hidden = true;
+    $('loadingText').textContent = 'Analizando disponibilidad en góndola…';
+    addFiles(files);
+  } catch (err) {
+    if (generation !== aisleGeneration) return;
+    $('loadingOverlay').hidden = true;
+    showError(err.message);
+  }
+}
+
+$('demoBtn').addEventListener('click', loadDemoAisle);
+$('emptyDemoBtn').addEventListener('click', loadDemoAisle);
+
+// Filtros
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.setAttribute('aria-pressed', 'false'));
+    btn.setAttribute('aria-pressed', 'true');
+    state.filter = btn.dataset.filter;
+    const vis = visibleItems();
+    if (vis.length && !vis.some(i => i.id === state.selectedId)) {
+      state.selectedId = vis[0].id;
+    }
+    renderQueue();
+    renderStageAndLevels();
+  });
+});
+
+// Conmutador de vistas
+document.querySelectorAll('.seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.seg-btn').forEach(b => b.setAttribute('aria-selected', 'false'));
+    btn.setAttribute('aria-selected', 'true');
+    state.viewMode = btn.dataset.view;
+    renderStageAndLevels();
+  });
+});
+
+function navigatePhotos(direction) {
+  const vis = visibleItems();
+  const idx = vis.findIndex(i => i.id === state.selectedId);
+  const next = idx + direction;
+  if (idx < 0 || next < 0 || next >= vis.length) return false;
+  selectItem(vis[next].id);
+  return true;
+}
+$('prevGondolaBtn').addEventListener('click', () => navigatePhotos(-1));
+$('nextGondolaBtn').addEventListener('click', () => navigatePhotos(1));
+
+$('clearSessionBtn').addEventListener('click', () => {
+  ++aisleGeneration;
+  $('errorBar').hidden = true;
+  thumbnailObserver?.disconnect();
+  thumbnailQueue.length = 0;
+  thumbnailPending.clear();
+  for (const item of state.items) releaseItemUrls(item);
+  state.items = [];
+  state.selectedId = null;
+  state.highlightedLevel = null;
+  state.filter = 'all';
+  document.querySelectorAll('.filter-btn').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.filter === 'all')));
+  analysisController?.abort();
+  clearPhotosPending = true;
+  dirtyIds.clear();
+  syncServerHistory({ action: 'clear' });
+  saveSession(); renderQueue(); renderStageAndLevels();
+});
+function removeItem(id) {
+  const item = state.items.find(i => i.id === id);
+  if (!item) return;
+  state.items = state.items.filter(i => i.id !== id);
+  releaseItemUrls(item);
+  state.selectedId = state.items[0]?.id || null;
+  syncServerHistory({ action: 'delete', id });
+  saveSession(); renderQueue(); renderStageAndLevels();
+}
+
+$('errorClose').addEventListener('click', () => { $('errorBar').hidden = true; });
+
+// Drag and drop en el visor
+const dropZone = $('dropZone');
+['dragenter', 'dragover'].forEach(ev => dropZone.addEventListener(ev, e => {
+  e.preventDefault();
+  e.stopPropagation();
+}));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  e.stopPropagation();
+  if (e.dataTransfer?.files?.length) addFiles(e.dataTransfer.files);
+});
+
+// Exportar únicamente el resultado del modelo (CSV, Excel XLSX o PDF ejecutivo).
+function collectExportRows(selectionOnly) {
+  const rows = [
+    ['Góndola / Archivo', 'Resultado Góndola', 'Nivel (1=Inferior)', 'Resultado del análisis', 'Severidad Operativa', 'Índice Visual (0-100)', 'Índice Bruto (0-100)', 'Hueco Horizontal (%)', 'Detalle del análisis']
+  ];
+  for (const item of (selectionOnly ? visibleItems() : state.items)) {
+    if (!item.result) continue;
+    const res = item.result;
+    const summary = res.store_summary || {};
+    const eff = effectiveGondolaState(item);
+    const gStateLabel = eff === 'reponer' ? 'Con alertas' : eff === 'verificar' ? 'Requiere revisión' : 'Sin alertas';
+    const ordered = [...(res.detections || [])].sort((a, b) => b.id - a.id);
+    if (!ordered.length) {
+      const isNe = res.photo_status === 'no_evaluable';
+      rows.push([
+        item.name,
+        gStateLabel,
+        '',
+        summary.aisle_label || (isNe ? 'Foto no evaluable' : 'No se detectaron niveles'),
+        'Verificar',
+        '',
+        '',
+        '',
+        res.message || summary.aisle_summary || 'Sin lectura evaluable. Prueba con otra foto de la góndola.',
+      ]);
+    }
+    for (const det of ordered) {
+      const diag = levelDiagnosis(det);
+      const pct = Number.isFinite(det.occupancy_estimate?.pct) ? Math.round(det.occupancy_estimate.pct) : '';
+      const rawCsv = Number.isFinite(diag.rawPct) ? Math.round(diag.rawPct) : '';
+      const gap = pct !== '' && Number.isFinite(det.occupancy?.max_gap_pct) ? Math.round(det.occupancy.max_gap_pct) : '';
+      rows.push([
+        item.name,
+        gStateLabel,
+        `Nivel ${det.id}`,
+        diag.label,
+        severityLabel(diag.severity),
+        pct,
+        rawCsv,
+        gap,
+        `${diag.headline || ''} - ${diag.action || ''}`,
+      ]);
+    }
+  }
+  return rows;
+}
+function exportCsv(selectionOnly) {
+  const rows = collectExportRows(selectionOnly);
+  const csvContent = '\uFEFF' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `alertas_pasillo_${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+async function exportServerReport(format) {
+  const rows = collectExportRows(false);
+  if (rows.length <= 1) return;
+  try {
+    const resp = await fetch(`/api/export/${format}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ rows }),
+    });
+    if (!resp.ok) throw new Error('No se pudo generar el reporte.');
+    const blob = await resp.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = format === 'xlsx'
+      ? `alertas_disponibilidad_${new Date().toISOString().slice(0, 10)}.xlsx`
+      : `reporte_ejecutivo_${new Date().toISOString().slice(0, 10)}.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  } catch (err) {
+    showError(err.message || 'No se pudo exportar el reporte.');
+  }
+}
+$('exportCsvBtn').addEventListener('click', () => exportCsv(false));
+$('mobileExportCsvBtn').addEventListener('click', () => exportCsv(false));
+$('mobileUploadBtn').addEventListener('click', () => $('fileInput').click());
+$('exportSelectionBtn').addEventListener('click', () => exportCsv(true));
+$('exportXlsxBtn').addEventListener('click', () => exportServerReport('xlsx'));
+$('exportPdfBtn').addEventListener('click', () => exportServerReport('pdf'));
+
+function compactServerItem(item) {
+  if (!item?.result) return null;
+  const { image_url, ...restResult } = item.result;
+  return {
+    id: item.id,
+    order: item.order || 1,
+    name: item.name,
+    aisle_state: effectiveGondolaState(item),
+    result: restResult,
+    reviews: item.reviews || {},
+  };
+}
+async function syncServerHistory(body) {
+  try {
+    const payload = body || { items: state.items.map(compactServerItem).filter(Boolean) };
+    if (!body && !payload.items.length) return false;
+    const resp = await fetch('/api/history', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    return resp.ok;
+  } catch {
+    return false;
+  }
+}
+
+// Cada foto se guarda por separado: navegar no vuelve a copiar imágenes del recorrido.
+let clearPhotosPending = false;
+let db = null;
+let saveChain = Promise.resolve();
+let saveVersion = 0;
+let saveRunning = false;
+let saveRequested = false;
+let migrationPending = false;
+let persistedIds = new Set();
+const dirtyIds = new Set();
+function serializableItem(item) {
+  const { origUrl, thumbUrl, analyzing, result, ...record } = item;
+  // Las URL blob son temporales; los bytes se conservan en resultImage.
+  if (result) {
+    const { image_url, ...details } = result;
+    record.result = item.resultImage ? details : result;
+  } else { record.result = null; }
+  return record;
+}
+function hydrate(items) {
+  return (items || []).map(item => ({
+    ...item,
+    origUrl: item.file ? URL.createObjectURL(item.file) : (item.result?.image_url || EMPTY_THUMB),
+    thumbUrl: item.thumbnail ? URL.createObjectURL(item.thumbnail) : (item.result?.image_url || null),
+    result: item.result ? { ...item.result, ...(item.resultImage ? { image_url: URL.createObjectURL(item.resultImage) } : {}) } : null,
+    analyzing: false,
+  }));
+}
+function saveSession(changedIds = []) {
+  if (!db) { $('saveStatus').textContent = 'Guardado local no disponible'; return; }
+  for (const id of typeof changedIds === 'string' ? [changedIds] : changedIds) dirtyIds.add(id);
+  ++saveVersion;
+  saveRequested = true;
+  $('saveStatus').textContent = 'Guardando…';
+  if (!saveRunning) {
+    saveRunning = true;
+    // Agrupar cambios del mismo turno y mantener como máximo una escritura en curso.
+    saveChain = Promise.resolve().then(flushSaves);
+  }
+}
+async function flushSaves() {
+  try {
+    while (saveRequested) {
+      saveRequested = false;
+      const version = saveVersion;
+      const changed = [...dirtyIds];
+      dirtyIds.clear();
+      const clearPhotos = clearPhotosPending;
+      clearPhotosPending = false;
+      const records = new Map(state.items.map(item => [item.id, item]));
+      const wanted = new Set(records.keys());
+      const manifest = {
+        version: 2,
+        itemIds: state.items.map(item => item.id),
+        selectedId: state.selectedId,
+      };
+      try {
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(['session', 'photos'], 'readwrite');
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error || new Error('Error de guardado'));
+          tx.onabort = () => reject(tx.error || new Error('Guardado cancelado'));
+          try {
+            const photos = tx.objectStore('photos');
+            if (clearPhotos) {
+              photos.clear();
+              tx.objectStore('session').clear();
+            }
+            for (const id of clearPhotos ? wanted : changed) {
+              if (records.has(id)) photos.put(serializableItem(records.get(id)));
+            }
+            if (!clearPhotos) {
+              for (const id of persistedIds) { if (!wanted.has(id)) photos.delete(id); }
+            }
+            tx.objectStore('session').put(manifest, 'current-v2');
+            // La sesión antigua se sustituye solo en la misma transacción atómica.
+            if (migrationPending) tx.objectStore('session').delete('current');
+          } catch (error) { tx.abort(); reject(error); }
+        });
+        persistedIds = wanted;
+        migrationPending = false;
+        const synced = !clearPhotos && await syncServerHistory();
+        if (version === saveVersion) $('saveStatus').textContent = synced ? 'guardado local y servidor' : 'guardado local';
+      } catch {
+        clearPhotosPending ||= clearPhotos;
+        changed.forEach(id => dirtyIds.add(id));
+        $('saveStatus').textContent = clearPhotos ? 'No se pudo borrar' : 'No se pudo guardar';
+        showError(clearPhotos
+          ? 'No se pudo borrar el recorrido guardado. Vuelve a pulsar Limpiar pasillo para reintentar.'
+          : 'No se pudo guardar el recorrido en este navegador. Revisa el espacio disponible antes de cerrar la página.');
+        if (version === saveVersion) break;
+      }
+    }
+  } finally { saveRunning = false; updateAisleBar(); }
+}
+function readStored(store, key) {
+  return new Promise((resolve, reject) => {
+    const request = db.transaction(store, 'readonly').objectStore(store).get(key);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+const storageReady = (async () => {
+  $('loadingOverlay').hidden = false;
+  $('loadingText').textContent = 'Recuperando el recorrido guardado…';
+  $('loadingHint').hidden = true;
+  try {
+    db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('walmart-cliente-sesion', 2);
+      request.onupgradeneeded = () => {
+        if (!request.result.objectStoreNames.contains('session')) request.result.createObjectStore('session');
+        if (!request.result.objectStoreNames.contains('photos')) request.result.createObjectStore('photos', { keyPath: 'id' });
+      };
+      request.onblocked = () => showError('Cierra las otras pestañas de esta app y recarga para recuperar el recorrido.');
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => resolve(request.result);
+    });
+    db.onversionchange = () => db.close();
+    const saved = await readStored('session', 'current-v2');
+    if (saved) {
+      const items = new Map();
+      // Lecturas individuales: no clonar todo el lote en una sola respuesta.
+      for (const id of saved.itemIds) {
+        const record = await readStored('photos', id);
+        if (!record) throw new Error('Falta una foto del recorrido guardado.');
+        items.set(id, record);
+      }
+      state.items = hydrate(saved.itemIds.map(id => items.get(id)));
+      state.selectedId = saved.selectedId;
+      persistedIds = new Set([...items.keys(), ...(saved.undoIds || [])]);
+      // Descartar la reserva de deshacer de versiones anteriores sin cargar sus fotos.
+      if (saved.undoIds) { saveSession(); await saveChain; }
+    } else {
+      const legacy = await readStored('session', 'current');
+      if (legacy) {
+        state.items = hydrate(legacy.items);
+        state.selectedId = legacy.selectedId;
+        for (const item of state.items) {
+          await compactResult(item);
+        }
+        migrationPending = true;
+        saveSession(state.items.map(item => item.id));
+        await saveChain;
+      }
+    }
+    if (!state.items.some(item => item.id === state.selectedId)) state.selectedId = state.items[0]?.id || null;
+    if (!migrationPending) $('saveStatus').textContent = 'guardado local';
+  } catch {
+    db?.close(); db = null;
+    $('saveStatus').textContent = 'Guardado local no disponible';
+    showError('No se pudo recuperar el recorrido guardado. Tus datos se conservan en este navegador; no borres los datos del sitio.');
+    // No permitir que una carga parcial sustituya el recorrido persistido.
+    for (const item of state.items) releaseItemUrls(item);
+    state.items = []; state.selectedId = null;
+  }
+  renderQueue(); renderStageAndLevels();
+})();
+storageReady.then(async () => {
+  try {
+    const resp = await fetch('/api/health', { cache: 'no-store' });
+    if (resp.ok) {
+      const status = await resp.json();
+      const liveRevision = typeof status.revision === 'string' && status.revision ? status.revision : null;
+      if (liveRevision) {
+        let invalidated = false;
+        for (const item of state.items) {
+          const prevRevision = item.result?.store_summary?.revision;
+          if (item.result && prevRevision && prevRevision !== liveRevision) {
+            if (item.result?.image_url?.startsWith('blob:')) URL.revokeObjectURL(item.result.image_url);
+            item.result = null;
+            item.resultImage = null;
+            item.error = null;
+            invalidated = true;
+          }
+        }
+        if (invalidated) {
+          renderQueue();
+          renderStageAndLevels();
+          saveSession();
+        }
+      }
+    }
+  } catch {}
+  if (!state.items.length) {
+    try {
+      const hResp = await fetch('/api/history', { cache: 'no-store' });
+      if (hResp.ok && (hResp.headers.get('content-type') || '').includes('application/json')) {
+        const hData = await hResp.json();
+        if (Array.isArray(hData.items) && hData.items.length && !state.items.length) {
+          state.items = hydrate(hData.items);
+          state.selectedId = state.items[0]?.id || null;
+          $('saveStatus').textContent = 'recuperado del servidor';
+          renderQueue();
+          renderStageAndLevels();
+        }
+      }
+    } catch {}
+  }
+  analyzeQueue();
+});
+
+// Tema claro / oscuro
+function setTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  try { localStorage.setItem('walmart-cliente-theme', theme); } catch {}
+}
+$('themeBtn').addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+  setTheme(cur === 'light' ? 'dark' : 'light');
+});
+try {
+  const saved = localStorage.getItem('walmart-cliente-theme');
+  if (saved === 'dark' || saved === 'light') setTheme(saved);
+} catch {}
+
+document.querySelectorAll('label[for="fileInput"], label[for="nativeCamInput"]').forEach(label => {
+  label.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $(label.getAttribute('for')).click(); }
+  });
+});
+document.addEventListener('click', e => {
+  if (!$('moreActions').contains(e.target) || e.target.closest('.actions-menu button')) $('moreActions').open = false;
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { $('moreActions').open = false; if (!$('cameraModal').hidden) stopCamera(); }
+  if (!['ArrowLeft', 'ArrowRight'].includes(e.key) || e.defaultPrevented || e.isComposing
+      || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !$('cameraModal').hidden || $('moreActions').open) return;
+  if (e.target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="slider"], [role="tablist"], [role="listbox"], [role="combobox"]')) return;
+  if (navigatePhotos(e.key === 'ArrowLeft' ? -1 : 1)) e.preventDefault();
+});
+
+// Cámara
+let camStream = null;
+let camBackDevices = [];
+let camActiveId = null;
+function stopCamera() {
+  if (camStream) camStream.getTracks().forEach(t => t.stop());
+  camStream = null;
+  $('camVideo').srcObject = null;
+  $('cameraModal').hidden = true;
+}
+function rankBackCamera(label, index) {
+  const text = String(label || '').toLowerCase();
+  let score = index;
+  if (/ultra|wide|0\.5|0\.6|macro|depth|tele|tof|mono|ir/.test(text)) score += 20;
+  if (/\bcamera2?\s*0\b|\bmain\b|\bprimary\b|\bstandard\b|\b1x\b/.test(text)) score -= 10;
+  return score;
+}
+async function listBackCameras() {
+  if (!navigator.mediaDevices?.enumerateDevices) return [];
+  const all = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+  const backs = all.filter(d => /back|rear|trasera|environment/i.test(d.label));
+  const candidates = backs.length ? backs : all.filter(d => !/front|user|selfie|frontal/i.test(d.label));
+  return (candidates.length ? candidates : all)
+    .map((d, idx) => ({ device: d, score: rankBackCamera(d.label, idx) }))
+    .sort((a, b) => a.score - b.score)
+    .map(entry => entry.device);
+}
+async function startCamera(requestedId = null, allowAutoPick = true) {
+  if (camStream) camStream.getTracks().forEach(t => t.stop());
+  camStream = null;
+  $('camSnapBtn').disabled = true;
+  $('camStatus').textContent = 'Iniciando cámara…';
+  const baseVideo = { width: { ideal: 1920 }, height: { ideal: 1440 } };
+  const videoConstraint = requestedId
+    ? { ...baseVideo, deviceId: { exact: requestedId } }
+    : { ...baseVideo, facingMode: { ideal: 'environment' } };
+  camStream = await navigator.mediaDevices.getUserMedia({ video: videoConstraint, audio: false });
+  const track = camStream.getVideoTracks()[0];
+  const caps = track?.getCapabilities?.();
+  if (caps?.zoom && caps.zoom.min <= 1 && caps.zoom.max >= 1) {
+    track.applyConstraints({ advanced: [{ zoom: 1 }] }).catch(() => {});
+  }
+  camActiveId = track?.getSettings?.().deviceId || requestedId || null;
+  camBackDevices = await listBackCameras();
+  $('camSwitchBtn').hidden = camBackDevices.length < 2;
+  if (allowAutoPick && !requestedId && camBackDevices.length > 1 && camActiveId && camBackDevices[0].deviceId !== camActiveId) {
+    const activeInfo = camBackDevices.find(d => d.deviceId === camActiveId);
+    if (activeInfo && rankBackCamera(activeInfo.label, 1) > rankBackCamera(camBackDevices[0].label, 0)) {
+      return startCamera(camBackDevices[0].deviceId, false);
+    }
+  }
+  $('camVideo').srcObject = camStream;
+  await $('camVideo').play();
+  $('camSnapBtn').disabled = false;
+  $('camStatus').textContent = 'Alinea toda la góndola dentro del recuadro.';
+}
+$('cameraBtn').addEventListener('click', async () => {
+  $('cameraModal').hidden = false;
+  $('camSwitchBtn').hidden = true;
+  let savedId = null;
+  try { savedId = localStorage.getItem('walmart-cliente-cam-id'); } catch {}
+  try {
+    await startCamera(savedId || null, true);
+  } catch {
+    if (savedId) {
+      try { localStorage.removeItem('walmart-cliente-cam-id'); } catch {}
+      try { await startCamera(null, true); return; } catch {}
+    }
+    $('camStatus').textContent = 'No se pudo acceder a la cámara en este dispositivo. Usa "Cámara del teléfono" o "Subir fotos de pasillo".';
+  }
+});
+$('camSwitchBtn').addEventListener('click', async () => {
+  if (camBackDevices.length < 2) return;
+  const idx = camBackDevices.findIndex(d => d.deviceId === camActiveId);
+  const next = camBackDevices[(idx + 1) % camBackDevices.length];
+  try {
+    await startCamera(next.deviceId, false);
+    try { localStorage.setItem('walmart-cliente-cam-id', next.deviceId); } catch {}
+    if (next.label) $('camStatus').textContent = `Lente activo (${(idx + 1) % camBackDevices.length + 1}/${camBackDevices.length}).`;
+  } catch {
+    $('camStatus').textContent = 'No se pudo cambiar de lente.';
+  }
+});
+$('nativeCamInput').addEventListener('change', e => {
+  const files = e.target.files;
+  if (files?.length) {
+    stopCamera();
+    addFiles(files);
+    if (isMobileLayout()) setMobileStep('stage');
+  }
+  e.target.value = '';
+});
+$('camCloseBtn').addEventListener('click', stopCamera);
+$('camSnapBtn').addEventListener('click', () => {
+  const video = $('camVideo');
+  if (!video.videoWidth) return;
+  const canvas = document.createElement('canvas');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+  canvas.toBlob(blob => {
+    stopCamera();
+    if (blob) {
+      const f = new File([blob], `pasillo_${new Date().toTimeString().slice(0, 8).replace(/:/g, '')}.jpg`, { type: 'image/jpeg' });
+      addFiles([f]);
+      if (isMobileLayout()) setMobileStep('stage');
+    }
+  }, 'image/jpeg', 0.9);
+});
+</script>
+</body>
+</html>

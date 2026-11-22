@@ -1,0 +1,39 @@
+name: Comprobar apps y distribución
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  producto:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Instalar runtime CPU
+        run: |
+          python -m pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r Aplicacion/requirements.txt
+          python -m pip check
+      - name: Verificar producto, modelo, enlaces y exclusión de documentos no técnicos
+        run: python Distribucion/verificar.py
+      - name: Comprobar sintaxis
+        run: python -m compileall -q Aplicacion Aplicacion_Cliente Distribucion Entrenamiento
+      - name: Verificar scripts reproducibles de entrenamiento y evaluación
+        run: |
+          python Entrenamiento/preparar_datos_cvat.py --self-check
+          python Entrenamiento/entrenar_yolo26n_seg.py --dry-run
+          python Entrenamiento/evaluar_ohiggins3.py --verify-receipt
+      - name: Probar app del equipo y ocupación portable
+        run: PYTHONPATH=Aplicacion python -m unittest discover -s Aplicacion/Pruebas -v
+      - name: Probar cliente
+        run: PYTHONPATH=Aplicacion:Aplicacion_Cliente python -m unittest discover -s Aplicacion_Cliente/Pruebas -v
+      - name: Probar integridad y empaquetado autónomo
+        run: python -m unittest discover -s Distribucion/tests -v
+      - name: Construir y comprobar paquete aislado por HTTP e inferencia CPU
+        run: |
+          python Distribucion/empaquetar.py --output "$RUNNER_TEMP/Walmart_Vision_verificacion.zip"
+          python Distribucion/comprobar_paquete.py --zip "$RUNNER_TEMP/Walmart_Vision_verificacion.zip"

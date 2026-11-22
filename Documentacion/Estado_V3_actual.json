@@ -1,0 +1,377 @@
+{
+  "schema_version": 2,
+  "updated": "2026-11-21",
+  "model": {
+    "id": "V3-cierre-revisado-20261110",
+    "architecture": "YOLO26n-seg",
+    "classes": [
+      "Nivel"
+    ],
+    "checkpoint": "best.pt",
+    "source_run": "v3_cierre_yolo_contornos_revisados_20261110_222620_aa7c",
+    "sha256": "dc679fe73a7525dcffefe0381edfc39309d2ebe3f5115387100ae53cf4550af5",
+    "completed_epochs": 40
+  },
+  "data": {
+    "partition": "v3_cierre_revisado_20261110",
+    "selection": "cierre_yolo_contornos_revisados_20261110",
+    "selected_train": 256,
+    "val_real": 11,
+    "val_synthetic": 0,
+    "test_reserved": 0,
+    "test_reserved_scope": "Cantidad de fotos restantes del test histórico de 63. Ohiggins 3 se registra por separado.",
+    "historical_63_test_retired": true,
+    "historical_63_test_notes": "Retirado formalmente el 2026-11-14: 19 fotos reales entraron al train de v3_cierre_revisado_20261110 y 44 pertenecen a escenas ya vistas sin polígonos CVAT.",
+    "R254_excluded": true,
+    "train_real": 203,
+    "train_synthetic": 53,
+    "train_levels": 1298,
+    "val_levels": 55,
+    "ohiggins3_test_photos": 68,
+    "ohiggins3_test_levels": 354,
+    "ohiggins3_in_train": false
+  },
+  "validation": {
+    "criterion": "geometria_nivel_v3",
+    "sets": {
+      "val_real": {
+        "metrics/precision(B)": 1.0,
+        "metrics/recall(B)": 0.9989637269271677,
+        "metrics/mAP50(B)": 0.995,
+        "metrics/mAP50-95(B)": 0.9121395410563029,
+        "metrics/precision(M)": 1.0,
+        "metrics/recall(M)": 0.9989637269271677,
+        "metrics/mAP50(M)": 0.995,
+        "metrics/mAP50-95(M)": 0.9003993073795227,
+        "fitness": 1.8125388484358256
+      },
+      "test_ohiggins3": {
+        "photos": 68,
+        "levels": 354,
+        "metrics/precision(M)": 0.999073637013891,
+        "metrics/recall(M)": 1.0,
+        "metrics/mAP50(B)": 0.995,
+        "metrics/mAP50-95(B)": 0.9197077399332356,
+        "metrics/mAP50(M)": 0.995,
+        "metrics/mAP50-95(M)": 0.9035652060564463,
+        "fitness": 1.823272945989682,
+        "operational_conf_0_60": {
+          "tp": 354,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "mean_matched_iou": 0.939,
+          "exact_count_rate": 1.0
+        }
+      }
+    },
+    "test_used": true,
+    "test_document": "Documentacion/Evidencias/evaluacion_test_ohiggins3_20261114.md",
+    "selection": "best.pt por validación real; sintéticas como diagnóstico separado",
+    "occupancy_evaluated": true,
+    "occupancy_test_ohiggins3": {
+      "blind_evaluation": true,
+      "threshold_pct": 52.0,
+      "revision": "linea_a_20261113_techo_y_panel_liso",
+      "by_level": {
+        "total": 354,
+        "tp": 30,
+        "fp": 2,
+        "fn": 6,
+        "tn": 316,
+        "accuracy": 0.9774,
+        "precision": 0.9375,
+        "recall": 0.8333,
+        "f1": 0.8824
+      },
+      "by_photo": {
+        "total": 68,
+        "tp": 22,
+        "fp": 2,
+        "fn": 3,
+        "tn": 41,
+        "accuracy": 0.9265,
+        "precision": 0.9167,
+        "recall": 0.88,
+        "f1": 0.898
+      },
+      "e2e_ms_mean": 1371.9,
+      "cpu_sample_15": {
+        "hardware": "AMD Ryzen 5 3600 6-Core Processor",
+        "yolo_predict_ms_mean": 225.94,
+        "e2e_ms_mean": 1442.5,
+        "e2e_ms_median": 1425.0,
+        "e2e_ms_p95": 1576.93
+      }
+    },
+    "occupancy_test_ohiggins3_v2_2": {
+      "blind_evaluation": false,
+      "evaluation_kind": "reevaluacion_posterior_en_fotos_observadas",
+      "threshold_pct": 52.0,
+      "revision": "linea_a_20261116_v2_2_cajas_sacos_picada",
+      "by_level": {
+        "total": 354,
+        "tp": 35,
+        "fp": 3,
+        "fn": 1,
+        "tn": 315,
+        "accuracy": 0.9887,
+        "precision": 0.9211,
+        "recall": 0.9722,
+        "specificity": 0.9906,
+        "f1": 0.9459
+      }
+    },
+    "occupancy_test_blind_real_171": {
+      "blind_evaluation": true,
+      "evaluation_kind": "evaluacion_ciega_independiente_fotos_reales_virgenes",
+      "document": "Documentacion/Evidencias/evaluacion_ciega_real_171_20261121.md",
+      "sealed_predictions_sha256": "7b917550183ad09b0d8c2cc0a45392eaf9e15dab6de065659d2c966f944c8376",
+      "photos": 171,
+      "overlap_with_train_val_ohiggins3_ohiggins4": 0,
+      "threshold_pct": 52.0,
+      "revision": "linea_a_20261119_v2_3_productos_bajos",
+      "yolo_visual_audit": {
+        "tp_total": 854,
+        "tp_ok": 854,
+        "tp_mal_delimitado": 0,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.9977,
+        "f1": 0.9988,
+        "exact_count_photos": 169,
+        "exact_count_rate": 0.9883
+      },
+      "by_level_decided_view_a": {
+        "total": 851,
+        "tp": 25,
+        "fp": 6,
+        "fn": 3,
+        "tn": 817,
+        "accuracy": 0.9894,
+        "precision": 0.8065,
+        "recall": 0.8929,
+        "specificity": 0.9927,
+        "f1": 0.8475
+      },
+      "by_level_operational_view_b": {
+        "total": 854,
+        "revisar_count": 3,
+        "tp": 26,
+        "fp": 8,
+        "fn": 3,
+        "tn": 817,
+        "accuracy": 0.9871,
+        "precision": 0.7647,
+        "recall": 0.8966,
+        "specificity": 0.9903,
+        "f1": 0.8254
+      },
+      "by_photo_decided": {
+        "total": 171,
+        "tp": 21,
+        "fp": 5,
+        "fn": 4,
+        "tn": 141,
+        "accuracy": 0.9474,
+        "precision": 0.8077,
+        "recall": 0.84,
+        "specificity": 0.9658,
+        "f1": 0.8235
+      },
+      "e2e_cpu_ms": {
+        "mean": 2120.61,
+        "p50": 2198.35,
+        "p95": 2541.1
+      }
+    },
+    "occupancy_test_blind_real_unseen_131": {
+      "blind_evaluation": true,
+      "photos": 131,
+      "yolo_visual_audit": {
+        "tp_total": 661,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.997,
+        "f1": 0.9985,
+        "exact_count_photos": 129,
+        "exact_count_rate": 0.9847
+      },
+      "by_level_decided_view_a": {
+        "total": 658,
+        "tp": 20,
+        "fp": 1,
+        "fn": 2,
+        "tn": 635,
+        "accuracy": 0.9954,
+        "precision": 0.9524,
+        "recall": 0.9091,
+        "specificity": 0.9984,
+        "f1": 0.9302
+      },
+      "by_level_operational_view_b": {
+        "total": 661,
+        "revisar_count": 3,
+        "tp": 21,
+        "fp": 3,
+        "fn": 2,
+        "tn": 635,
+        "accuracy": 0.9924,
+        "precision": 0.875,
+        "recall": 0.913,
+        "specificity": 0.9953,
+        "f1": 0.8936
+      }
+    },
+    "occupancy_test_blind_stress_60": {
+      "blind_evaluation": true,
+      "evaluation_kind": "stress_test_sensibilidad_variantes_sinteticas",
+      "document": "Documentacion/Evidencias/stress_test_ocupacion_60_20261121.md",
+      "sealed_predictions_sha256": "1eac10860ff602e61e2e78ffa00df294236938e07307995721aa32e27f2ccca8",
+      "photos": 60,
+      "threshold_pct": 52.0,
+      "revision": "linea_a_20261119_v2_3_productos_bajos",
+      "yolo_visual_audit": {
+        "tp_total": 304,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.9967,
+        "recall": 1.0,
+        "f1": 0.9984,
+        "exact_count_photos": 59,
+        "exact_count_rate": 0.9833
+      },
+      "by_level_decided_view_a": {
+        "total": 295,
+        "tp": 102,
+        "fp": 13,
+        "fn": 6,
+        "tn": 174,
+        "accuracy": 0.9356,
+        "precision": 0.887,
+        "recall": 0.9444,
+        "specificity": 0.9305,
+        "f1": 0.9148
+      },
+      "by_level_operational_view_b": {
+        "total": 304,
+        "revisar_count": 9,
+        "tp": 108,
+        "fp": 16,
+        "fn": 6,
+        "tn": 174,
+        "accuracy": 0.9276,
+        "precision": 0.871,
+        "recall": 0.9474,
+        "specificity": 0.9158,
+        "f1": 0.9076
+      },
+      "by_photo_decided": {
+        "total": 60,
+        "tp": 43,
+        "fp": 3,
+        "fn": 1,
+        "tn": 13,
+        "accuracy": 0.9333,
+        "precision": 0.9348,
+        "recall": 0.9773,
+        "specificity": 0.8125,
+        "f1": 0.9556
+      },
+      "by_variant_type_view_a": {
+        "ocupacion_01_media": {
+          "total": 105,
+          "tp": 4,
+          "fp": 5,
+          "fn": 1,
+          "tn": 95,
+          "accuracy": 0.9429,
+          "precision": 0.4444,
+          "recall": 0.8,
+          "specificity": 0.95,
+          "f1": 0.5714
+        },
+        "ocupacion_02_baja": {
+          "total": 91,
+          "tp": 76,
+          "fp": 8,
+          "fn": 4,
+          "tn": 3,
+          "accuracy": 0.8681,
+          "precision": 0.9048,
+          "recall": 0.95,
+          "specificity": 0.2727,
+          "f1": 0.9268
+        },
+        "superior_vacio": {
+          "total": 99,
+          "tp": 22,
+          "fp": 0,
+          "fn": 1,
+          "tn": 76,
+          "accuracy": 0.9899,
+          "precision": 1.0,
+          "recall": 0.9565,
+          "specificity": 1.0,
+          "f1": 0.9778
+        }
+      },
+      "e2e_cpu_ms": {
+        "mean": 765.76,
+        "p50": 768.83,
+        "p95": 866.9
+      }
+    }
+  },
+  "app": {
+    "default_confidence": 0.6,
+    "minimum_confidence": 0.25,
+    "occupancy_calibrated": false,
+    "occupancy_evaluated_on_test": true,
+    "quality_gate_automatic": true,
+    "quality_gate_policy": "calidad_foto_v1",
+    "visibility_automatic": true,
+    "occlusion_policy": "oclusiones_v1",
+    "occlusion_model": "yolo26n-seg.pt",
+    "occlusion_coco_classes": [
+      "person"
+    ],
+    "occlusion_photo_block_level_frac": 0.15,
+    "occlusion_photo_block_frame_frac": 0.1,
+    "open_top_geometric_check": true,
+    "client_human_review": false,
+    "client_server_persistence": "sqlite3",
+    "client_exports": [
+      "csv",
+      "xlsx",
+      "pdf"
+    ],
+    "reproducible_scripts_included": true,
+    "occupancy_method": "linea_a_v1_gondola_anchorage",
+    "visual_index_threshold": 52,
+    "occupancy_revision": "linea_a_20261119_v2_3_productos_bajos",
+    "occupancy_preliminary": false
+  },
+  "distribution": {
+    "status": "prepared_technical_repository_pending_publish",
+    "repository_url": "https://github.com/vcanio/walmart-vision",
+    "current_model_published": true,
+    "package_has_training_scripts": false,
+    "client_demo_photos": 8,
+    "client_revision": "final_v2_3_productos_bajos_compose_sqlite_20261121",
+    "review_revision": "comparacion_basal_etiquetado_20261112"
+  },
+  "visual_review": {
+    "document": "Documentacion/Evidencias/adopcion_cierre_revisado_20261110.md",
+    "photos": 68,
+    "accepted_photos": 65,
+    "photos_with_issues": 3,
+    "contour_issues": 7,
+    "missed_levels_reported": 0,
+    "is_map_or_recall": false
+  }
+}

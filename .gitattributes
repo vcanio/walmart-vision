@@ -1,0 +1,28 @@
+* text=auto
+*.py text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.csv text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.html text eol=lf
+*.ps1 text eol=lf
+*.txt text eol=lf
+*.cmd text eol=crlf
+*.pt binary
+*.png binary
+*.jpg binary
+*.pdf binary
+*.docx binary
+*.pptx binary
+*.xlsx binary
+*.zip binary
+
+# Licencias de uv: conservar los bytes LF comprobados por fuente_uv.json.
+Aplicacion/herramientas/licencias/LICENSE-* text eol=lf
+
+# Motor verificado: preservar exactamente los bytes de edge_sources.
+Aplicacion/ocupacion_paulo.py -text whitespace=cr-at-eol
+Aplicacion/gondola_bordes.py -text whitespace=cr-at-eol
+Aplicacion/gondola_combinacion_ponderada.py -text whitespace=cr-at-eol
+Aplicacion/ocupacion_linea_a.py -text whitespace=cr-at-eol
