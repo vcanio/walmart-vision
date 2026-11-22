@@ -2,6 +2,12 @@
 
 El único oficial vigente es V3-cierre-revisado-20261110, YOLO26n-seg, clase Nivel. La [ficha](Modelo_V3_actual.md) y [modelos.json](../Aplicacion/modelos.json) identifican el peso compartido por las dos apps. Es un afinado de pesos de Ultralytics, no una arquitectura ni un entrenamiento desde cero.
 
+## Origen del dataset y preparación
+
+El modelo se entrenó sobre un **dataset propio** capturado en sala en sucursales locales (`O'Higgins`, `Marcoleta`, `Arauco Quilicura`, `Independencia` y `Santa Luisa`), complementado con variantes sintéticas controladas derivadas de esas capturas para reforzar entrenamiento y pruebas de estrés (reportadas siempre por separado de las fotos reales). El ajuste fino parte del checkpoint preentrenado **`yolo26n-seg.pt`** (COCO).
+
+Los polígonos de clase única `Nivel` se anotaron manualmente en **CVAT** siguiendo la superficie de apoyo sobre el portaprecio y la regla de mediana para superiores abiertos ([`Criterio_de_niveles.md`](Criterio_de_niveles.md)). Durante la preparación se aplica control de integridad y deduplicación por **SHA-256**, normalización de orientación EXIF en copias de trabajo y partición anti-fuga agrupada por escenas/familias. Las imágenes originales y anotaciones completas permanecen fuera del repositorio por condiciones de autoría y privacidad ([`LICENCIAS.md`](../LICENCIAS.md)).
+
 ## Tres etapas de la cadena
 
 | Etapa | Train | Val real | Val sintética |

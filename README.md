@@ -24,6 +24,7 @@ Solución de software orientada a apoyar la inspección visual de góndolas en t
   - [Decisiones de diseño y justificación técnica](#decisiones-de-diseño-y-justificación-técnica)
   - [Justificación técnica del umbral 52](#justificación-técnica-del-umbral-52)
 - [4. Entrenamiento, datos y evaluación cuantitativa](#4-entrenamiento-datos-y-evaluación-cuantitativa)
+  - [Dataset y preparación de datos](#dataset-y-preparación-de-datos)
   - [Casos límite y mejoras futuras (`v2.4`)](#casos-límite-y-mejoras-futuras-v24)
 - [5. Instalación, ejecución y verificación](#5-instalación-ejecución-y-verificación)
   - [Requisitos e instalación manual](#requisitos-e-instalación-manual)
@@ -196,8 +197,15 @@ En los `112` niveles de comprobación posteriores obtuvo `15/16` alertas, `0` fa
 
 ## 4. Entrenamiento, datos y evaluación cuantitativa
 
-- **Cadena de entrenamiento (`YOLO26n-seg`):** 3 etapas de ajuste fino acumulando **519 fuentes distintas** por SHA-256 (`299` reales y `220` sintéticas). El cierre oficial `V3-cierre-revisado-20261110` (`40` épocas, `AdamW`, `lr0=0.0001`, `batch=2`, `imgsz=640`, `seed=42`) se entrenó sobre `256` imágenes (`203` reales / `53` sintéticas, `1.298` polígonos `Nivel`) y `11` imágenes reales de validación (`55` polígonos), desactivando volteos, `Mosaic` y `MixUp`.
-- Las fotografías originales y anotaciones privadas del dataset no se distribuyen en este repositorio; los scripts reproducibles están en [`Entrenamiento/`](Entrenamiento/README.md).
+### Dataset y preparación de datos
+
+- **Origen del dataset:** **dataset propio** construido por el equipo (no utiliza datasets públicos externos de retail como SKU-110K), compuesto por fotografías reales de góndolas capturadas en sala en sucursales locales (`O'Higgins`, `Marcoleta`, `Arauco Quilicura`, `Independencia` y `Santa Luisa`) más variantes sintéticas controladas generadas a partir de esas capturas para reforzar el entrenamiento y las pruebas de estrés (siempre identificadas y evaluadas por separado de las fotos reales).
+- **Base preentrenada:** parte del peso **`yolo26n-seg.pt`** (Ultralytics, preentrenado en COCO), afinado para la clase única `Nivel` y reutilizado directamente para la detección auxiliar de personas (`clase 0: person`).
+- **Anotación, limpieza y control anti-fuga:**
+  - Etiquetado manual de polígonos `Nivel` en **CVAT** (delimitando el área útil sobre el portaprecio y proyectando por mediana los niveles superiores abiertos; [`Criterio_de_niveles.md`](Documentacion/Criterio_de_niveles.md)).
+  - Deduplicación e integridad mediante huella **SHA-256**, normalización de orientación EXIF en copias de preparación y partición agrupada por escenas/familias (verificando `0` coincidencias SHA-256 entre `train`/`val` y los conjuntos de evaluación `Ohiggins 3` y el test ciego real de `171` fotos).
+- **Cadena de entrenamiento y cantidades:** 3 etapas de ajuste fino acumulando **519 fuentes distintas** por SHA-256 (`299` reales y `220` sintéticas). El cierre oficial `V3-cierre-revisado-20261110` (`40` épocas, `AdamW`, `lr0=0.0001`, `batch=2`, `imgsz=640`, `seed=42`) se entrenó sobre `256` imágenes (`203` reales / `53` sintéticas, `1.298` polígonos `Nivel`) y `11` imágenes reales de validación (`55` polígonos), desactivando volteos, `Mosaic` y `MixUp`.
+- **Disponibilidad de los datos:** las fotografías originales y anotaciones completas no se distribuyen en el repositorio por privacidad y condiciones de autoría ([`LICENCIAS.md`](LICENCIAS.md)). Para auditar y probar el funcionamiento se incluyen las evidencias agregadas, los scripts reproducibles en [`Entrenamiento/`](Entrenamiento/README.md) y `8` imágenes de ejemplo precargadas en [`Aplicacion_Cliente/ejemplos/`](Aplicacion_Cliente/ejemplos/README.md).
 
 ### Segmentación de niveles (`V3-cierre-revisado-20261110`)
 
