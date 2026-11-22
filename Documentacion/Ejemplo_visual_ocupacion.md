@@ -1,9 +1,9 @@
 # Ejemplo visual paso a paso: cómo se calcula la ocupación
 
-Este recorrido muestra qué ocurre por dentro cuando **Walmart Visión** analiza una góndola, usando el flujo vigente del repositorio:
+Este recorrido ilustra paso a paso qué ocurre por dentro cuando **Walmart Visión** analiza una góndola, mediante figuras generadas con la revisión `linea_a_20261116_v2_2_cajas_sacos_picada` (`umbral = 52`). La revisión vigente del repositorio (`v2.3`, `linea_a_20261119_v2_3_productos_bajos`) conserva intacto este mismo pipeline de grilla, 4 señales, anclaje `P10–P90` y cálculo de huecos, añadiendo soporte específico para productos bajos (`LOW_PRODUCT_Y_RANGE`):
 
 - **Segmentación:** `V3-cierre-revisado-20261110` (`YOLO26n-seg`, `conf = 0,60`).
-- **Estimador de disponibilidad visual:** `linea_a_20261116_v2_2_cajas_sacos_picada` (`umbral = 52`).
+- **Estimador de disponibilidad visual vigente:** `v2.3` (`linea_a_20261119_v2_3_productos_bajos`, `umbral = 52`; figuras de ejemplo generadas con `v2.2`).
 - **Imagen utilizada:** `lider_express_023_C_mixta.png`, una **variante sintética de `train`** (fuera de `val` y del `test` reservado `Ohiggins 3`), frontal y con ambos pilares visibles.
 
 ---

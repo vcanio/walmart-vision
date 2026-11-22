@@ -4,8 +4,8 @@ La app del equipo usa el modelo oficial de segmentación de niveles y el estimad
 
 ## Empezar en otro equipo
 
-1. Extrae **todo** el ZIP a una carpeta con permiso de escritura. No ejecutes desde dentro del ZIP.
-2. En Windows, abre `iniciar_equipo.cmd` en la raíz del ZIP o `Aplicacion/iniciar.cmd` en el clon. El primer inicio necesita Internet para preparar Python y las dependencias. Después abre `http://127.0.0.1:8095`.
+1. Si trabajas desde un clon del repositorio, inicia `Aplicacion/iniciar.cmd` en Windows. Si generaste un paquete ZIP con `Distribucion/empaquetar.py`, extrae **todo** el ZIP a una carpeta con permiso de escritura (no ejecutes desde dentro del ZIP) y abre `iniciar_equipo.cmd` en su raíz.
+2. El primer inicio necesita Internet para preparar Python y las dependencias. Después abre `http://127.0.0.1:8095`.
 3. Para Docker, consulta la [guía de la app del equipo](../DOCKER.md).
 4. Escribe tu nombre en **Revisor** y selecciona hasta 50 fotos JPG, PNG o WebP, de hasta 10 MB cada una y 500 MB por lote.
 5. Pulsa **Analizar fotos**. La confianza inicial es 0,60. Puedes revisar las fotos terminadas mientras se analizan las siguientes; la cola no cambia la foto seleccionada.
@@ -70,4 +70,4 @@ La sesión se guarda en este navegador y origen local (misma dirección y puerto
 
 Los análisis nuevos también quedan como cambios pendientes hasta preparar el ZIP. La descarga representa una instantánea del lote: los cambios posteriores siguen pendientes. En incidencias antiguas sin dimensiones de referencia recuperables, el ZIP conserva los datos y `resumen.json` advierte que no se pudo dibujar esa marca con certeza.
 
-Esta entrega no inicia entrenamientos ni actualiza la release publicada del 5 de noviembre. Solo Vicente inicia entrenamiento desde el panel.
+Esta aplicación ejecuta únicamente inferencia y revisión local; no inicia entrenamientos ni modifica los pesos congelados del repositorio.

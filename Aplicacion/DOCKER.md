@@ -5,8 +5,8 @@ La configuración de esta carpeta ejecuta la **app del equipo** en CPU y publica
 ## Preparar e iniciar
 
 1. Instala [Docker Desktop para Mac](https://docs.docker.com/desktop/setup/install/mac-install/) para tu equipo, ábrelo y espera a que esté listo.
-2. Extrae todo el ZIP en una carpeta local.
-3. Abre Terminal y entra en **Walmart_Vision/Aplicacion** dentro del ZIP extraído, o en **Aplicacion/** dentro del clon. Esa carpeta contiene el `compose.yaml` del equipo.
+2. Clona el repositorio (o extrae todo el paquete si generaste un ZIP con `Distribucion/empaquetar.py`).
+3. Abre Terminal y entra en **Aplicacion/** dentro del clon (o en **Walmart_Vision/Aplicacion** si usas un paquete extraído). Esa carpeta contiene el `compose.yaml` del equipo.
 4. Ejecuta:
 
    ```bash

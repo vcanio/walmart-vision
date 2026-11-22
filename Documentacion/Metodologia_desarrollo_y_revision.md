@@ -14,7 +14,7 @@ Se construyó un laboratorio interno para preparar exportaciones, configurar ens
 
 Las imágenes y variantes relacionadas se agruparon por escena/familia; no se repartieron al azar para aparentar independencia. Las selecciones, exclusiones y exportaciones se registraron con hashes. Los datos reales y sintéticos se informaron por separado. La cadena V3, el último ensayo y los límites de comparación están en [Entrenamiento y datos](Entrenamiento_y_datos.md).
 
-El localizador quedó cerrado de momento con el peso adoptado el 10/11. Un futuro refuerzo requiere un plan nuevo desde ese oficial; **solo Vicente inicia entrenamiento desde el panel local**. No usar test para inferencia, selección o ajustes. R254 permanece excluida. La retirada de herramientas de main no autoriza nuevos ensayos ni modifica el entorno local.
+El localizador quedó congelado en el peso adoptado el 10/11 (`V3-cierre-revisado-20261110`); cualquier reentrenamiento futuro debe partir de ese checkpoint mediante un plan separado, manteniendo reservado el conjunto de evaluación y las exclusiones documentadas (`R254`).
 
 ## Revisión visual con la app del equipo
 

@@ -357,7 +357,7 @@
     "occupancy_preliminary": false
   },
   "distribution": {
-    "status": "prepared_technical_repository_pending_publish",
+    "status": "published",
     "repository_url": "https://github.com/vcanio/walmart-vision",
     "current_model_published": true,
     "package_has_training_scripts": false,

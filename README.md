@@ -21,6 +21,7 @@ Solución de software orientada a apoyar la inspección visual de góndolas en t
   - [Arquitectura de componentes](#arquitectura-de-componentes)
   - [Flujo de análisis de una fotografía](#flujo-de-análisis-de-una-fotografía)
   - [Detalle por etapa algorítmica](#detalle-por-etapa-algorítmica)
+  - [Decisiones de diseño y justificación técnica](#decisiones-de-diseño-y-justificación-técnica)
   - [Justificación técnica del umbral 52](#justificación-técnica-del-umbral-52)
 - [4. Entrenamiento, datos y evaluación cuantitativa](#4-entrenamiento-datos-y-evaluación-cuantitativa)
   - [Casos límite y mejoras futuras (`v2.4`)](#casos-límite-y-mejoras-futuras-v24)
@@ -167,6 +168,16 @@ flowchart TD
 
 6. **Comparador experimental `Basal` (`Aplicacion/ocupacion_basal.py`):**
    - Disponible exclusivamente en la app de revisión (`:8095`) bajo **Ajustes de análisis → Algoritmo de ocupación**, permitiendo comparar `linea_a` contra el método experimental `basal` (umbral 30 %, sin calibrar).
+
+### Decisiones de diseño y justificación técnica
+
+| Decisión | Justificación técnica |
+|---|---|
+| **Pipeline desacoplado en dos etapas** (`YOLO26n-seg` clase única `Nivel` + estimador visual `v2.3`) | Evita depender de un catálogo cerrado de miles de SKU y permite auditar, calibrar y mejorar las reglas de quiebre de stock independientemente del detector de repisas. |
+| **Segmentación poligonal en vez de cajas (`bounding boxes`)** | Las máscaras siguen la inclinación y perspectiva de cada repisa, excluyen el portaprecio y permiten medir huecos horizontales continuos con precisión. |
+| **Anclaje intra-góndola (`P10–P90`) + 4 señales visuales** | Normaliza variaciones de iluminación entre pasillos y sucursales comparando los niveles de una misma góndola en una escala común, evitando amplificar ruido en estantes vacíos. |
+| **Mediana en superiores abiertos y filtros previos (`calidad_foto.py`, `oclusiones.py`)** | Estandariza la delimitación cuando falta techo físico y bloquea fotos borrosas, mal expuestas u obstruidas por personas antes de emitir falsas alertas de reposición. |
+| **Modelo compacto `YOLO26n-seg` + ejecución local (`Python`/`SQLite`/`Docker`)** | Permite inferencia CPU en equipos estándar (`~226 ms` YOLO / `~1,4–2,1 s` E2E por foto) sin requerir GPU dedicada, claves API ni servicios externos. |
 
 ### Justificación técnica del umbral 52
 
