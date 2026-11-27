@@ -161,6 +161,18 @@ class DistributionTests(unittest.TestCase):
                 self.assertTrue((app_dir / src).exists(), f'Falta origen de COPY en Aplicacion/: {src}')
                 self.assertIn(src, allowed, f'Falta !{src} en Aplicacion/.dockerignore')
 
+    def test_compose_apps_mounts_client_runtime_outside_readonly_tree(self):
+        compose_text = (self.root / 'compose.apps.yaml').read_text(encoding='utf-8')
+        dockerfile_text = (self.root / 'Aplicacion/Dockerfile').read_text(encoding='utf-8')
+        self.assertIn('cliente:', compose_text)
+        self.assertIn('equipo:', compose_text)
+        self.assertIn('127.0.0.1:8098:8098', compose_text)
+        self.assertIn('127.0.0.1:8095:8095', compose_text)
+        self.assertIn('cliente_runtime:/app/cliente_runtime', compose_text)
+        self.assertNotIn('cliente_runtime:/app/Aplicacion_Cliente/.runtime', compose_text)
+        self.assertIn('"--db-path", "/app/cliente_runtime/historial_cliente.sqlite3"', compose_text)
+        self.assertIn('/app/cliente_runtime', dockerfile_text)
+
 
 if __name__ == '__main__':
     unittest.main()

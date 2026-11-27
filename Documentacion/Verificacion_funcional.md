@@ -72,7 +72,7 @@ La cámara móvil necesita dispositivo disponible, permiso y contexto seguro del
 
 Desde un clon limpio y con los cambios confirmados en Git, construir un ZIP nuevo y probarlo siguiendo [Distribución](../Distribucion/README.md). `comprobar_paquete.py` usa una extracción temporal e imagen generada; nunca pasarle el test reservado como foto de prueba.
 
-La definición Compose (`compose.apps.yaml`) define el volumen escribible `cliente_runtime` montado en `/app/Aplicacion_Cliente/.runtime` para conservar la base SQLite aunque la carpeta cliente esté montada en solo lectura. No obstante, esta definición no equivale a un build Docker probado ni a una prueba física en Mac, que siguen pendientes de certificación. El acceso multiusuario desde terreno requiere validar además red, cámara y persistencia; no se deduce del arranque local.
+La definición Compose (`compose.apps.yaml`) define el volumen escribible `cliente_runtime` montado en `/app/cliente_runtime` (fuera del montaje de solo lectura `/app/Aplicacion_Cliente`) y configura `--db-path /app/cliente_runtime/historial_cliente.sqlite3` para conservar la base SQLite. El acceso multiusuario desde terreno requiere validar además red, cámara y persistencia; no se deduce del arranque local.
 
 ## Cómo registrar una comprobación
 

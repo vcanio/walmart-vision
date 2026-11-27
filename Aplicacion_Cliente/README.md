@@ -24,7 +24,7 @@ La interfaz y el CSV muestran la severidad (`Crítica`, `Alta`, `Normal`, `Verif
 
 En Windows x64, ejecuta el [iniciador de esta carpeta](iniciar_cliente.cmd). El primer inicio requiere Internet para preparar Python 3.12 y sus dependencias. Abre **http://127.0.0.1:8098** o la dirección que indique la consola si el puerto está ocupado.
 
-En macOS o Linux, consulta la [instalación manual](../README.md#requisitos-e-instalación-manual). En Docker, [`compose.apps.yaml`](../compose.apps.yaml) monta el volumen escribible `cliente_runtime` en `/app/Aplicacion_Cliente/.runtime` para conservar SQLite (build Docker pendiente de certificación). [Límites de ejecución en Docker](../Documentacion/Verificacion_funcional.md#5-empaquetado-y-límites-de-plataforma).
+En macOS o Linux con Docker, ejecuta desde la raíz del clon o del paquete extraído `docker compose -f compose.apps.yaml up --build -d --wait` (o `docker compose -f compose.apps.yaml up --build -d --wait cliente` para levantar solo esta app) y abre **http://127.0.0.1:8098**. [`compose.apps.yaml`](../compose.apps.yaml) monta el volumen escribible `cliente_runtime` en `/app/cliente_runtime` para conservar la base SQLite. También puedes usar la [instalación manual](../README.md#requisitos-e-instalación-manual). [Límites de ejecución en Docker](../Documentacion/Verificacion_funcional.md#5-empaquetado-y-límites-de-plataforma).
 
 ## Usar la app
 

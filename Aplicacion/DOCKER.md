@@ -1,6 +1,13 @@
-# Ejecutar la app del equipo con Docker
+# Ejecutar con Docker
 
-La configuración de esta carpeta ejecuta la **app del equipo** en CPU y publica el puerto local 8095. La definición incluye dependencias para amd64 y arm64. El build y la prueba en un Mac físico siguen pendientes de certificación. [Comprobaciones y límites](../Documentacion/Verificacion_funcional.md#5-empaquetado-y-límites-de-plataforma).
+> [!IMPORTANT]
+> Para ejecutar la **app cliente (`:8098`)** junto con la **app de revisión (`:8095`)** en macOS o Linux, entra a la **raíz del repositorio** (o a `Walmart_Vision/` si extrajiste el ZIP) y ejecuta:
+> ```bash
+> docker compose -f compose.apps.yaml up --build -d --wait
+> ```
+> El `compose.yaml` de esta subcarpeta (`Aplicacion/`) inicia únicamente la **app del equipo (`:8095`)**.
+
+La configuración de esta carpeta ejecuta la **app del equipo** en CPU y publica el puerto local 8095. La definición incluye dependencias para amd64 y arm64. [Comprobaciones y límites](../Documentacion/Verificacion_funcional.md#5-empaquetado-y-límites-de-plataforma).
 
 ## Preparar e iniciar
 
@@ -51,4 +58,4 @@ Abre http://127.0.0.1:8096. Mantén `VISION_PORT` en esa sesión para los comand
 
 ## Cliente en Docker
 
-El `compose.apps.yaml` de la raíz define ambas apps y monta el volumen escribible `cliente_runtime` en `/app/Aplicacion_Cliente/.runtime` para la base SQLite del cliente (build Docker pendiente de certificación). También puedes usar la [instalación manual](../README.md#requisitos-e-instalación-manual) o el iniciador de Windows para la app cliente con historial y reportes.
+El [`compose.apps.yaml`](../compose.apps.yaml) de la raíz define ambas apps (`cliente` en `http://127.0.0.1:8098` y `equipo` en `http://127.0.0.1:8095`) y monta el volumen escribible `cliente_runtime` en `/app/cliente_runtime` para la base SQLite del cliente (`--db-path /app/cliente_runtime/historial_cliente.sqlite3`). Para iniciar solo la app cliente desde la raíz ejecuta `docker compose -f compose.apps.yaml up --build -d --wait cliente`. También puedes usar la [instalación manual](../README.md#requisitos-e-instalación-manual) o el iniciador de Windows para la app cliente con historial y reportes.

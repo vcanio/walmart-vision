@@ -12,6 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO
 import json
 import math
+import os
 from pathlib import Path
 import socket
 import sqlite3
@@ -960,6 +961,9 @@ def main():
     parser.add_argument('--device', choices=('auto', 'cpu'), default='auto')
     parser.add_argument('--app-dir', type=Path, default=APP_DIR,
                         help='Carpeta del motor compartido y modelos (para Docker)')
+    default_db = Path(os.environ['VISION_CLIENT_DB']) if os.environ.get('VISION_CLIENT_DB') else DEFAULT_HISTORY_DB
+    parser.add_argument('--db-path', type=Path, default=default_db,
+                        help='Ruta del archivo SQLite para el historial compartido')
     args = parser.parse_args()
 
     if args.check:
@@ -981,6 +985,7 @@ def main():
         device=args.device,
         host=args.host,
         allow_hosts=args.allow_host,
+        db_path=args.db_path,
     )
     url = f'http://127.0.0.1:{server.server_port}'
     print(f'Walmart Visión (Cliente Final) activo en: {url}', flush=True)

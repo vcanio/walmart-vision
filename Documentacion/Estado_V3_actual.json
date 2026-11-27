@@ -359,9 +359,9 @@
   "distribution": {
     "status": "published",
     "repository_url": "https://github.com/vcanio/walmart-vision",
-    "release_tag": "v2.3.1",
-    "release_url": "https://github.com/vcanio/walmart-vision/releases/tag/v2.3.1",
-    "package_url": "https://github.com/vcanio/walmart-vision/releases/download/v2.3.1/Walmart_Vision_v2.3.1.zip",
+    "release_tag": "v2.3.2",
+    "release_url": "https://github.com/vcanio/walmart-vision/releases/tag/v2.3.2",
+    "package_url": "https://github.com/vcanio/walmart-vision/releases/download/v2.3.2/Walmart_Vision_v2.3.2.zip",
     "current_model_published": true,
     "package_has_training_scripts": false,
     "client_demo_photos": 8,

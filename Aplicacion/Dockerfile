@@ -28,7 +28,7 @@ COPY --chown=10001:10001 modelos/ ./modelos/
 COPY --chown=10001:10001 LICENSE NOTICE.md LICENCIAS.md ./
 LABEL org.opencontainers.image.licenses="AGPL-3.0-only" \
       org.opencontainers.image.source="https://github.com/vcanio/Capstone2026"
-RUN mkdir -p .runtime/config && chown -R 10001:10001 .runtime
+RUN mkdir -p .runtime/config /app/cliente_runtime && chown -R 10001:10001 .runtime /app/cliente_runtime
 USER 10001:10001
 # Comprueba versiones, manifiesto y hashes de los pesos al construir.
 RUN python app.py --check

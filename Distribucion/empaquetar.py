@@ -68,9 +68,10 @@ def build(output, root=ROOT):
 
 Extrae todo. Windows x64: iniciar_cliente.cmd (8098) o iniciar_equipo.cmd (8095).
 La primera preparación descarga Python 3.12 y dependencias; requiere Internet.
-Para usar Equipo con Docker, entra en Aplicacion y ejecuta docker compose up --build -d --wait.
-Para Cliente con historial SQLite en Docker, compose.apps.yaml monta el volumen escribible
-cliente_runtime sobre .runtime; el build Docker y prueba en Mac físico siguen pendientes de certificación.
+Para usar Cliente (:8098) y Equipo (:8095) con Docker desde la raíz extraída, ejecuta
+docker compose -f compose.apps.yaml up --build -d --wait (o añade cliente al final
+para iniciar solo la app cliente). compose.apps.yaml monta el volumen escribible
+cliente_runtime en /app/cliente_runtime para conservar la base SQLite del cliente.
 
 Ambas apps comparten el modelo oficial de segmentación de niveles (`Nivel`),
 el estimador de disponibilidad visual
