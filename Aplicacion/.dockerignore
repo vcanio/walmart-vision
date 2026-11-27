@@ -5,6 +5,7 @@
 !requirements-docker.txt
 !app.py
 !calidad_foto.py
+!oclusiones.py
 !inferencia.py
 !geometria_niveles.py
 !presentacion_niveles.py

@@ -6,8 +6,8 @@ Solución de software orientada a apoyar la inspección visual de góndolas en t
 
 | 🚀 Probar la aplicación | 📖 Entender los algoritmos | 🖼️ Cálculo paso a paso | 💻 Recorrido del código | 🧪 Modelo y evaluación ciega | 🎬 Demostración MVP |
 |:---:|:---:|:---:|:---:|:---:|:---:|
-| [**Descargar apps (v2.3 ZIP)**](https://github.com/vcanio/walmart-vision/releases/download/v2.3/Walmart_Vision_v2.3.zip) | [**Guía de funcionamiento**](Documentacion/Guia_para_entender_el_proyecto.md) | [**Ejemplo visual de ocupación**](Documentacion/Ejemplo_visual_ocupacion.md) | [**Arquitectura y módulos**](Aplicacion/Documentacion/LEER_CODIGO.md) | [**Modelo oficial y métricas**](Documentacion/Modelo_V3_actual.md) | [**Video MVP (6 min)**](https://youtu.be/DKAqs9dVnV8) |
-| Windows x64 · Docker · [Notas de entrega](https://github.com/vcanio/walmart-vision/releases/tag/v2.3) | Segmentación, índice 0–100 y límites | Grilla, 4 señales y huecos | `inferencia.py` y `ocupacion_linea_a.py` | Evaluación ciega real y stress-test | App cliente `:8098` y casos límite |
+| [**Descargar apps (v2.3.1 ZIP)**](https://github.com/vcanio/walmart-vision/releases/download/v2.3.1/Walmart_Vision_v2.3.1.zip) | [**Guía de funcionamiento**](Documentacion/Guia_para_entender_el_proyecto.md) | [**Ejemplo visual de ocupación**](Documentacion/Ejemplo_visual_ocupacion.md) | [**Arquitectura y módulos**](Aplicacion/Documentacion/LEER_CODIGO.md) | [**Modelo oficial y métricas**](Documentacion/Modelo_V3_actual.md) | [**Video MVP (6 min)**](https://youtu.be/DKAqs9dVnV8) |
+| Windows x64 · Docker · [Notas de entrega](https://github.com/vcanio/walmart-vision/releases/tag/v2.3.1) | Segmentación, índice 0–100 y límites | Grilla, 4 señales y huecos | `inferencia.py` y `ocupacion_linea_a.py` | Evaluación ciega real y stress-test | App cliente `:8098` y casos límite |
 
 [**App cliente (:8098)**](Aplicacion_Cliente/README.md) · [**App de revisión técnica (:8095)**](Aplicacion/README.md) · [**Scripts de entrenamiento y evaluación**](Entrenamiento/README.md) · [**Documentación técnica**](Documentacion/README.md)
 
@@ -275,7 +275,7 @@ python Aplicacion/app.py --host 127.0.0.1 --port 8095 --device cpu
 
 ### Inicio rápido en Windows y Docker
 
-- **Paquete listo para Windows x64 (Release `v2.3`):** descarga [`Walmart_Vision_v2.3.zip`](https://github.com/vcanio/walmart-vision/releases/download/v2.3/Walmart_Vision_v2.3.zip) ([`SHA-256`](https://github.com/vcanio/walmart-vision/releases/download/v2.3/Walmart_Vision_v2.3.sha256)), extrae la carpeta completa y abre `iniciar_cliente.cmd` (`:8098`) o `iniciar_equipo.cmd` (`:8095`). La primera ejecución descarga Python 3.12 y sus dependencias vía `uv`.
+- **Paquete listo para Windows x64 (Release `v2.3.1`):** descarga [`Walmart_Vision_v2.3.1.zip`](https://github.com/vcanio/walmart-vision/releases/download/v2.3.1/Walmart_Vision_v2.3.1.zip) ([`SHA-256`](https://github.com/vcanio/walmart-vision/releases/download/v2.3.1/Walmart_Vision_v2.3.1.sha256)), extrae la carpeta completa y abre `iniciar_cliente.cmd` (`:8098`) o `iniciar_equipo.cmd` (`:8095`). La primera ejecución descarga Python 3.12 y sus dependencias vía `uv`.
 - **Desde un clon en Windows x64:** ejecuta [`Aplicacion_Cliente/iniciar_cliente.cmd`](Aplicacion_Cliente/iniciar_cliente.cmd) (`:8098`) o [`Aplicacion/iniciar.cmd`](Aplicacion/iniciar.cmd) (`:8095`).
 - **Docker Compose:** [`compose.apps.yaml`](compose.apps.yaml) define ambos servicios en CPU y monta el volumen escribible `cliente_runtime` en `/app/Aplicacion_Cliente/.runtime` para la base SQLite del cliente (el build Docker conjunto y la prueba física en macOS siguen pendientes de certificación; la app de revisión también cuenta con [`Aplicacion/DOCKER.md`](Aplicacion/DOCKER.md)).
 

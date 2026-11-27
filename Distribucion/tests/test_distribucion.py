@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -138,6 +139,27 @@ class DistributionTests(unittest.TestCase):
     def test_secret_field_is_rejected(self):
         with self.assertRaisesRegex(ValueError, 'secreto'):
             verificar.secret_fields({'nested': {'access_token': 'test_value_not_a_credential'}})
+
+    def test_dockerfile_copy_sources_are_included_in_dockerignore(self):
+        app_dir = self.root / 'Aplicacion'
+        dockerfile = (app_dir / 'Dockerfile').read_text(encoding='utf-8')
+        dockerignore = (app_dir / '.dockerignore').read_text(encoding='utf-8')
+        allowed = {
+            line[1:].strip()
+            for line in dockerignore.splitlines()
+            if line.strip().startswith('!')
+        }
+        joined = re.sub(r'\\\r?\n\s*', ' ', dockerfile)
+        for line in joined.splitlines():
+            stripped = line.strip()
+            if not stripped.startswith('COPY '):
+                continue
+            tokens = [tok for tok in stripped.split()[1:] if not tok.startswith('--')]
+            sources = tokens[:-1]
+            self.assertTrue(sources, f'Instrucción COPY sin orígenes: {stripped}')
+            for src in sources:
+                self.assertTrue((app_dir / src).exists(), f'Falta origen de COPY en Aplicacion/: {src}')
+                self.assertIn(src, allowed, f'Falta !{src} en Aplicacion/.dockerignore')
 
 
 if __name__ == '__main__':
